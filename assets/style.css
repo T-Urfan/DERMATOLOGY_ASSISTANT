@@ -36,22 +36,46 @@
 
 /* Keyframes */
 @keyframes fadeUpIn {
-    from { opacity: 0; transform: translateY(14px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @keyframes barGrow {
-    from { width: 0%; opacity: 0.35; }
-    to   { opacity: 1; }
+    from {
+        width: 0%;
+        opacity: 0.35;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 @keyframes pulseSoft {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50%      { opacity: 0.52; transform: scale(1.22); }
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.52;
+        transform: scale(1.22);
+    }
 }
 
 @keyframes gaugeReveal {
-    from { stroke-dashoffset: 314; }
+    from {
+        stroke-dashoffset: 314;
+    }
 }
 
 /* Signature Scientific Background: Cellular Micro-Lattice + Soft Ambient Glows */
@@ -73,13 +97,17 @@
     height: 2.5rem !important;
 }
 
-h1, h2, h3, h4 {
+h1,
+h2,
+h3,
+h4 {
     font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
     letter-spacing: -0.025em;
     color: var(--midnight-800);
 }
 
-code, .mono-metric {
+code,
+.mono-metric {
     font-family: 'JetBrains Mono', monospace;
     font-variant-numeric: tabular-nums;
 }
@@ -390,6 +418,62 @@ code, .mono-metric {
     color: var(--midnight-800);
 }
 
+/* Atmospheric Midnight Navy Footer Matching Page Headers & Hero */
+.clinical-footer {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(520px 200px at 88% 15%, rgba(20, 184, 166, 0.24), transparent 65%),
+        radial-gradient(420px 180px at 12% 88%, rgba(56, 189, 248, 0.15), transparent 65%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 4 L49 16 L49 40 L28 52 L7 40 L7 16 Z' fill='none' stroke='%235eead4' stroke-opacity='0.055' stroke-width='1'/%3E%3C/svg%3E"),
+        linear-gradient(135deg, #050f1e 0%, #0a2038 54%, #0d3b4e 100%);
+    border: 1px solid rgba(94, 234, 212, 0.20);
+    border-radius: var(--radius-md);
+    padding: 1.55rem 1.85rem;
+    margin-top: 2.35rem;
+    text-align: center;
+    color: #cbd5e1;
+    box-shadow: 0 16px 36px -12px rgba(5, 15, 30, 0.34);
+}
+
+.clinical-footer .footer-brand {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.015em;
+    margin-bottom: 0.35rem;
+}
+
+.clinical-footer .footer-brand span {
+    color: #5eead4;
+}
+
+.clinical-footer .footer-authors {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    line-height: 1.55;
+}
+
+.clinical-footer .footer-meta {
+    margin-top: 0.55rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #99f6e4;
+}
+
+.clinical-footer code {
+    background: rgba(94, 234, 212, 0.14) !important;
+    color: #99f6e4 !important;
+    border: 1px solid rgba(94, 234, 212, 0.26);
+    padding: 0.1rem 0.42rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+}
+
 /* 3D Perspective Elevated Clinical Cards */
 .clinical-card {
     position: relative;
@@ -542,8 +626,13 @@ code, .mono-metric {
     box-shadow: var(--shadow-card);
 }
 
-.score-row { margin-bottom: 0.78rem; }
-.score-row:last-child { margin-bottom: 0; }
+.score-row {
+    margin-bottom: 0.78rem;
+}
+
+.score-row:last-child {
+    margin-bottom: 0;
+}
 
 .score-row-header {
     display: flex;
@@ -553,7 +642,10 @@ code, .mono-metric {
     margin-bottom: 0.28rem;
 }
 
-.score-row-name { font-weight: 600; color: var(--ink-900); }
+.score-row-name {
+    font-weight: 600;
+    color: var(--ink-900);
+}
 
 .score-row-pct {
     font-family: 'JetBrains Mono', monospace;
@@ -587,10 +679,25 @@ code, .mono-metric {
     text-transform: uppercase;
 }
 
-.badge-high { background-color: #fee2e2; color: #b91c1c; }
-.badge-medium { background-color: #fef3c7; color: #b45309; }
-.badge-routine { background-color: #e0f2fe; color: #0369a1; }
-.badge-uncertain { background-color: #e2e8f0; color: #475569; }
+.badge-high {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.badge-medium {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+
+.badge-routine {
+    background-color: #e0f2fe;
+    color: #0369a1;
+}
+
+.badge-uncertain {
+    background-color: #e2e8f0;
+    color: #475569;
+}
 
 /* Lesion Category Cards */
 .category-mini-card {
@@ -679,7 +786,7 @@ code, .mono-metric {
 
 /* Primary & Secondary Buttons */
 button[kind="primary"],
-div[data-testid="stBaseButton-primary"] > button {
+div[data-testid="stBaseButton-primary"]>button {
     background: linear-gradient(135deg, #0d9488 0%, #0891b2 100%) !important;
     color: #ffffff !important;
     border: 1px solid rgba(255, 255, 255, 0.18) !important;
@@ -691,19 +798,19 @@ div[data-testid="stBaseButton-primary"] > button {
 }
 
 button[kind="primary"]:hover,
-div[data-testid="stBaseButton-primary"] > button:hover {
+div[data-testid="stBaseButton-primary"]>button:hover {
     transform: translateY(-2px) !important;
     box-shadow: 0 12px 26px -6px rgba(13, 148, 136, 0.65) !important;
     filter: brightness(1.06);
 }
 
 button[kind="primary"]:active,
-div[data-testid="stBaseButton-primary"] > button:active {
+div[data-testid="stBaseButton-primary"]>button:active {
     transform: translateY(0px) scale(0.985) !important;
 }
 
 button[kind="secondary"],
-div[data-testid="stBaseButton-secondary"] > button {
+div[data-testid="stBaseButton-secondary"]>button {
     background-color: #ffffff !important;
     color: var(--midnight-800) !important;
     border: 1px solid rgba(15, 41, 66, 0.16) !important;
@@ -714,7 +821,7 @@ div[data-testid="stBaseButton-secondary"] > button {
 }
 
 button[kind="secondary"]:hover,
-div[data-testid="stBaseButton-secondary"] > button:hover {
+div[data-testid="stBaseButton-secondary"]>button:hover {
     border-color: var(--teal-600) !important;
     background-color: #f4fbfa !important;
     transform: translateY(-1px);
@@ -728,7 +835,10 @@ button:focus-visible,
 
 /* Reduced Motion Accessibility Guard */
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+
+    *,
+    *::before,
+    *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
@@ -743,39 +853,48 @@ button:focus-visible,
         padding-left: 0.85rem !important;
         padding-right: 0.85rem !important;
     }
+
     /* Keep Top Navbar compact & horizontal on mobile */
     [data-testid="stLayoutWrapper"]:has(.top-nav-marker) {
         padding: 0.5rem 0.65rem !important;
     }
+
     [data-testid="stLayoutWrapper"]:has(.top-nav-marker) [data-testid="stHorizontalBlock"] {
         flex-direction: row !important;
         flex-wrap: wrap !important;
         gap: 0.35rem !important;
         align-items: center !important;
     }
+
     [data-testid="stLayoutWrapper"]:has(.top-nav-marker) [data-testid="stColumn"] {
         width: auto !important;
         flex: 1 1 auto !important;
         min-width: fit-content !important;
     }
+
     [data-testid="stLayoutWrapper"]:has(.landing-hero-marker) {
         padding: 1.45rem 1.2rem 1.25rem 1.2rem !important;
         border-radius: 18px;
     }
+
     .hero-telemetry-dock {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.65rem;
     }
+
     .dock-item {
         border-right: none;
         padding-right: 0;
     }
+
     .medical-hero {
         padding: 1.35rem 1.15rem;
     }
+
     .medical-hero h1 {
         font-size: 1.48rem;
     }
+
     .metric-box .metric-value {
         font-size: 1.45rem;
     }

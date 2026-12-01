@@ -420,12 +420,18 @@ def render_disclaimer():
 
 
 def render_footer():
-    """Render consistent clinical academic footer."""
+    """Render atmospheric midnight-navy clinical footer matching page headers & hero."""
     html = (
-        '<div style="text-align: center; color: #64748b; font-size: 0.82rem; padding: 1.65rem 0 0.5rem 0; border-top: 1px solid rgba(15, 41, 66, 0.09); margin-top: 2.3rem;">'
-        '<strong style="color: #0f2942;">DermAssist AI — Dermatology Assistant</strong> &nbsp;•&nbsp; '
-        'FAST-NUCES Islamabad &nbsp;•&nbsp; AI2002 Fall 2026<br>'
-        'Abdullah Mohzar (24i3124) &nbsp;•&nbsp; Sarim Saeed (24i3069) &nbsp;•&nbsp; Taaha Urfan (24i3083) &nbsp;|&nbsp; Academic Research Prototype Only'
+        '<div class="clinical-footer">'
+        '<div class="footer-brand">DermAssist <span>AI</span> &nbsp;•&nbsp; Dermatology Assistant</div>'
+        '<div class="footer-authors">'
+        'Abdullah Mohzar (<code>24i3124</code>) &nbsp;•&nbsp; '
+        'Sarim Saeed (<code>24i3069</code>) &nbsp;•&nbsp; '
+        'Taaha Urfan (<code>24i3083</code>)'
+        '</div>'
+        '<div class="footer-meta">'
+        'FAST-NUCES Islamabad &nbsp;•&nbsp; AI2002 Fall 2026 &nbsp;•&nbsp; Academic Decision-Support Prototype Only'
+        '</div>'
         '</div>'
     )
     st.markdown(html, unsafe_allow_html=True)
