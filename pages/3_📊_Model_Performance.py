@@ -19,9 +19,11 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.ui_components import (
     load_custom_css,
+    render_sidebar,
     render_header,
     render_disclaimer,
     render_metrics_summary,
+    render_footer,
 )
 
 st.set_page_config(
@@ -31,6 +33,7 @@ st.set_page_config(
 )
 
 load_custom_css()
+render_sidebar()
 
 # Header
 render_header(
@@ -239,3 +242,5 @@ with col_v2:
         """,
         unsafe_allow_html=True,
     )
+
+render_footer()

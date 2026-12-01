@@ -16,9 +16,11 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.ui_components import (
     load_custom_css,
+    render_sidebar,
     render_header,
     render_disclaimer,
     render_supported_categories_grid,
+    render_footer,
 )
 
 st.set_page_config(
@@ -28,6 +30,7 @@ st.set_page_config(
 )
 
 load_custom_css()
+render_sidebar()
 
 # Header
 render_header(
@@ -204,3 +207,4 @@ st.markdown(
        (such as subtle dots/globules $<0.1$ mm and delicate pigment networks).
     """
 )
+render_footer()
