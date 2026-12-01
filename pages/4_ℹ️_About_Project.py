@@ -24,6 +24,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.ui_components import (
     load_custom_css,
+    render_top_navbar,
     render_sidebar,
     render_header,
     render_disclaimer,
@@ -31,13 +32,14 @@ from src.ui_components import (
 )
 
 st.set_page_config(
-    page_title="About Project | Dermatology Assistant",
+    page_title="About Project | DermAssist AI",
     page_icon="ℹ️",
     layout="wide",
 )
 
 load_custom_css()
 render_sidebar()
+render_top_navbar(active_page="about")
 
 render_header(
     title="About the Project",
