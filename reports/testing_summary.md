@@ -2,7 +2,7 @@
 **Dermatology Assistant: Skin Lesion Classification and Risk Assessment System**  
 **AI2002: Artificial Intelligence | Fall 2026**  
 **Authors:** Abdullah Mohzar (24i3124), Sarim Saeed (24i3069), Taaha Urfan (24i3083)  
-**Execution Timestamp:** 2026-12-01 20:35:07  
+**Execution Timestamp:** 2026-12-01 21:06:26  
 
 ---
 
@@ -16,15 +16,15 @@
 | **Overall Pass Rate** | **100.0%** | **VERIFIED** |
 | **Functional Tests (Part 1)** | **15 / 15 Passed** | 🟢 |
 | **Machine Learning Tests (Part 2)** | **8 / 8 Passed** | 🟢 |
-| **Mean CPU Inference Latency** | **37.85 ms** | ⚡ Real-Time Ready |
+| **Mean CPU Inference Latency** | **30.86 ms** | ⚡ Real-Time Ready |
 | **Model Size on Disk** | **29.6 MB** | 📦 Cloud Optimized (<100MB) |
 
 ---
 
 ## Performance Benchmark Summary
 
-- **Cold Model Loading Time:** `0.21 seconds`
-- **CPU Inference Latency (Mean):** `37.85 ms / image`
-- **CPU Inference Latency (95th Percentile):** `53.78 ms`
-- **Throughput:** `26.42 predictions / second` on standard CPU
+- **Cold Model Loading Time:** `0.229 seconds`
+- **CPU Inference Latency (Mean):** `30.86 ms / image`
+- **CPU Inference Latency (95th Percentile):** `38.9 ms`
+- **Throughput:** `32.41 predictions / second` on standard CPU
 - **Memory Footprint:** Efficient lightweight model requiring $< 350$ MB RAM during active inference.

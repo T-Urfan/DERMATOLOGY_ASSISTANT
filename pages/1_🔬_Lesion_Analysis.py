@@ -60,6 +60,10 @@ if "active_image" not in st.session_state:
     st.session_state.active_image = None
 if "image_source_label" not in st.session_state:
     st.session_state.image_source_label = ""
+if "uploader_nonce" not in st.session_state:
+    st.session_state.uploader_nonce = 0
+if "last_uploaded_file_id" not in st.session_state:
+    st.session_state.last_uploaded_file_id = None
 
 
 def format_sample_label(sample_path: Path) -> str:
@@ -88,7 +92,7 @@ with col_input:
             "Drag & drop a dermoscopic skin image or click Browse files",
             type=["jpg", "jpeg", "png"],
             help="Supported: JPG, JPEG, PNG • Min 64×64 px • Max 15 MB.",
-            key="lesion_uploader",
+            key=f"lesion_uploader_{st.session_state.uploader_nonce}",
         )
 
         st.markdown(
@@ -102,12 +106,16 @@ with col_input:
         )
 
         if uploaded_file is not None:
-            is_valid, err_msg, pil_img = validate_uploaded_file(uploaded_file)
-            if not is_valid:
-                st.error(f"Validation Error: {err_msg}")
-            else:
-                st.session_state.active_image = pil_img
-                st.session_state.image_source_label = f"Uploaded File: {uploaded_file.name}"
+            file_uid = getattr(uploaded_file, "file_id", uploaded_file.name)
+            if file_uid != st.session_state.last_uploaded_file_id:
+                is_valid, err_msg, pil_img = validate_uploaded_file(uploaded_file)
+                if not is_valid:
+                    st.error(f"Validation Error: {err_msg}")
+                else:
+                    st.session_state.active_image = pil_img
+                    st.session_state.image_source_label = f"Uploaded File: {uploaded_file.name}"
+                    st.session_state.analysis_result = None
+                    st.session_state.last_uploaded_file_id = file_uid
 
     with tab_sample:
         st.caption("Select a held-out HAM10000 test image (one per diagnostic class) to run genuine MobileNetV2 inference:")
@@ -127,6 +135,8 @@ with col_input:
                 st.session_state.active_image = Image.open(sample_path).copy()
                 st.session_state.image_source_label = selected_label
                 st.session_state.analysis_result = None
+                st.session_state.uploader_nonce += 1
+                st.session_state.last_uploaded_file_id = None
                 st.rerun()
         else:
             st.info("No pre-packaged samples found in `data/samples/`.")
@@ -141,6 +151,8 @@ with col_input:
                 st.session_state.active_image = None
                 st.session_state.analysis_result = None
                 st.session_state.image_source_label = ""
+                st.session_state.uploader_nonce += 1
+                st.session_state.last_uploaded_file_id = None
                 st.rerun()
 
 with col_preview:
