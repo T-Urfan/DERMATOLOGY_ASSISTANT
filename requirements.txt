@@ -1,0 +1,17 @@
+# Core Deep Learning Engine (PyTorch CPU / GPU)
+torch>=2.2.0
+torchvision>=0.17.0
+
+# Numerical Computation & Data Structures
+numpy>=1.26.0
+pandas>=2.1.0
+
+# Computer Vision & Image Processing
+pillow>=10.0.0
+
+# Interactive Dashboard & Web Application
+streamlit>=1.31.0
+plotly>=5.18.0
+
+# Scientific Plotting & Evaluation Visualizations
+matplotlib>=3.8.0

@@ -1,0 +1,10 @@
+class_code,class_name,risk_tier,support,true_positives,false_positives,false_negatives,true_negatives,precision,recall_sensitivity,specificity,f1_score,roc_auc
+akiec,Actinic Keratoses / Intraepithelial Carcinoma,Medium Risk,68,49,56,19,1890,0.4667,0.7206,0.9712,0.5665,0.9798
+bcc,Basal Cell Carcinoma,High Risk,100,71,39,29,1875,0.6455,0.71,0.9796,0.6762,0.97
+bkl,Benign Keratosis-like Lesions,Low Risk,205,115,54,90,1755,0.6805,0.561,0.9701,0.615,0.9106
+df,Dermatofibroma,Low Risk,22,6,7,16,1985,0.4615,0.2727,0.9965,0.3429,0.9422
+mel,Melanoma,High Risk,222,122,83,100,1709,0.5951,0.5495,0.9537,0.5714,0.9029
+nv,Melanocytic Nevi,Low Risk,1363,1257,119,106,532,0.9135,0.9222,0.8172,0.9179,0.9461
+vasc,Vascular Lesions,Low Risk,34,29,7,5,1973,0.8056,0.8529,0.9965,0.8286,0.9764
+MACRO_AVG,Macro Average (Unweighted),-,2014,1649,365,365,-,0.6526,0.6556,-,0.6455,0.9469
+WEIGHTED_AVG,Weighted Average (Support-Weighted),-,2014,-,-,-,-,0.8195,0.8188,-,0.8172,-

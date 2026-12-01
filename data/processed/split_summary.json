@@ -1,0 +1,39 @@
+{
+  "pipeline_version": "2.0.0-colab",
+  "load_summary": {
+    "total_metadata_records": 10015,
+    "total_unique_lesions": 7470,
+    "total_usable_matched_images": 10015,
+    "missing_images_count": 0,
+    "class_distribution": {
+      "nv": 6705,
+      "mel": 1113,
+      "bkl": 1099,
+      "bcc": 514,
+      "akiec": 327,
+      "vasc": 142,
+      "df": 115
+    }
+  },
+  "split_statistics": {
+    "random_seed": 42,
+    "lesion_partition_counts": {
+      "train": 4980,
+      "val": 995,
+      "test": 1495,
+      "total_unique": 7470
+    },
+    "image_partition_counts": {
+      "train": 6678,
+      "val": 1323,
+      "test": 2014,
+      "total_images": 10015
+    }
+  },
+  "leakage_verification": {
+    "lesion_id_train_val_overlap": 0,
+    "lesion_id_train_test_overlap": 0,
+    "lesion_id_val_test_overlap": 0,
+    "status": "STRICT_ZERO_LEAKAGE_CONFIRMED"
+  }
+}

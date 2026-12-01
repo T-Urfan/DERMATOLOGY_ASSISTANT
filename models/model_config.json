@@ -1,0 +1,11 @@
+{
+  "model_name": "MobileNetV2",
+  "weights": "ImageNet1K_V2_Pretrained",
+  "num_classes": 7,
+  "in_features": 1280,
+  "classifier_head": "Dropout(0.3) -> Linear(1280, 256) -> BatchNorm1d(256) -> ReLU -> Dropout(0.21) -> Linear(256, 7)",
+  "loss_function": "CrossEntropyLoss with Smoothed Inverse-Frequency Weights & Label Smoothing (0.05)",
+  "optimizer": "AdamW",
+  "learning_rate": 0.0002,
+  "weight_decay": 0.0001
+}

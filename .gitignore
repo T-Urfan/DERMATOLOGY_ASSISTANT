@@ -1,0 +1,64 @@
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environments
+env/
+venv/
+.venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Large Raw Datasets & Export Zips (Do NOT upload gigabyte image archives or bundles)
+*.zip
+colab_trained_outputs/
+data/raw/*.zip
+data/raw/*.tar.gz
+data/raw/HAM10000_images_part_1/
+data/raw/HAM10000_images_part_2/
+data/raw/images/
+
+# PyTorch Checkpoints & Artifacts
+# Allow tracking the trained MobileNetV2 model and configs (~13MB)
+*.pth
+*.pt
+*.ckpt
+!models/best_model.pth
+!models/*.json
+
+# Streamlit Sensitive Secrets & Cache
+.streamlit/secrets.toml
+.streamlit/*.sqlite3
+
+# IDE & Operating System Artifacts
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Jupyter Notebook Checkpoints
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# Temporary & Log files
+*.log
+tmp/
+scratch/

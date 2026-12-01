@@ -1,0 +1,227 @@
+/* 
+ * Dermatology Assistant - Healthcare Technology Design System
+ * Clean Medical Aesthetics: White & Soft Blue backgrounds, Navy & Teal accents
+ */
+
+:root {
+    --primary-navy: #0f2942;
+    --navy-dark: #0a1929;
+    --navy-light: #1e3a5f;
+    --accent-teal: #0d9488;
+    --teal-light: #14b8a6;
+    --teal-bg: #f0fdfa;
+    --bg-soft-blue: #f8fafc;
+    --card-bg: #ffffff;
+    --text-primary: #1e293b;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    --danger-red: #dc2626;
+    --danger-bg: #fef2f2;
+    --warning-amber: #d97706;
+    --warning-bg: #fffbeb;
+    --success-green: #16a34a;
+    --success-bg: #f0fdf4;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+}
+
+/* Global Application Overrides */
+.stApp {
+    background-color: var(--bg-soft-blue);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text-primary);
+}
+
+/* Sidebar Customization */
+[data-testid="stSidebar"] {
+    background-color: #ffffff;
+    border-right: 1px solid var(--border-color);
+}
+
+/* Medical Hero Header */
+.medical-hero {
+    background: linear-gradient(135deg, #0f2942 0%, #1e3a5f 60%, #0d9488 100%);
+    border-radius: var(--radius-lg);
+    padding: 2.2rem 2.4rem;
+    color: #ffffff;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-lg);
+}
+
+.medical-hero h1 {
+    color: #ffffff !important;
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+}
+
+.medical-hero p {
+    color: #e2e8f0 !important;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+/* Clinical Cards */
+.clinical-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.clinical-card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: #cbd5e1;
+}
+
+/* Clinical Risk Tiers */
+.risk-card-high {
+    background-color: var(--danger-bg);
+    border: 1.5px solid #fecaca;
+    border-left: 6px solid var(--danger-red);
+    border-radius: var(--radius-md);
+    padding: 1.4rem;
+    margin-bottom: 1.25rem;
+}
+
+.risk-card-medium {
+    background-color: var(--warning-bg);
+    border: 1.5px solid #fef3c7;
+    border-left: 6px solid var(--warning-amber);
+    border-radius: var(--radius-md);
+    padding: 1.4rem;
+    margin-bottom: 1.25rem;
+}
+
+.risk-card-routine {
+    background-color: var(--teal-bg);
+    border: 1.5px solid #ccfbf1;
+    border-left: 6px solid var(--accent-teal);
+    border-radius: var(--radius-md);
+    padding: 1.4rem;
+    margin-bottom: 1.25rem;
+}
+
+.risk-card-uncertain {
+    background-color: #f8fafc;
+    border: 1.5px dashed #94a3b8;
+    border-left: 6px solid #64748b;
+    border-radius: var(--radius-md);
+    padding: 1.4rem;
+    margin-bottom: 1.25rem;
+}
+
+/* Disclaimer Banner */
+.disclaimer-banner {
+    background-color: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #475569;
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    font-size: 0.9rem;
+    color: #334155;
+    line-height: 1.5;
+    margin-top: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Metric Display Cards */
+.metric-box {
+    background-color: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.2rem;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+}
+
+.metric-box .metric-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--primary-navy);
+    line-height: 1.2;
+}
+
+.metric-box .metric-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 0.35rem;
+}
+
+/* Badges */
+.badge-tag {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 9999px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.badge-high {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.badge-medium {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+
+.badge-routine {
+    background-color: #d1fae5;
+    color: #047857;
+}
+
+.badge-uncertain {
+    background-color: #e2e8f0;
+    color: #475569;
+}
+
+/* Lesion Category Mini-Cards */
+.category-mini-card {
+    background-color: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.75rem;
+    transition: all 0.15s ease;
+}
+
+.category-mini-card:hover {
+    border-color: var(--accent-teal);
+    background-color: #fcfdfd;
+}
+
+/* Button Stylings */
+div.stButton > button:first-child {
+    background-color: var(--primary-navy);
+    color: #ffffff;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    padding: 0.6rem 1.4rem;
+    border: none;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s ease;
+}
+
+div.stButton > button:first-child:hover {
+    background-color: #1e3a5f;
+    color: #ffffff;
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+}
