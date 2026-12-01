@@ -1,12 +1,12 @@
 /*
- * Dermatology Assistant — Award-Grade MedTech & SaaS Design System
- * Midnight Navy Atmospheric Hero + Crisp Clinical Light Analysis Workspace
+ * DermAssist AI — Award-Grade Clinical AI Design System (v2.0)
+ * Midnight Navy Atmospheric Hero + Crisp Scientific-Lattice Light Workspace
  */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
 :root {
-    --midnight-950: #061121;
+    --midnight-950: #050f1e;
     --midnight-900: #091a2c;
     --midnight-800: #0f2942;
     --midnight-700: #163b5c;
@@ -15,68 +15,62 @@
     --cyan-500: #06b6d4;
     --cyan-600: #0891b2;
     --blue-600: #0284c7;
-    --clinical-bg: #f5f8fc;
-    --clinical-surface: #ffffff;
-    --clinical-subtle: #eef4fb;
+    --clinical-bg: #f4f7fb;
+    --clinical-surface: rgba(255, 255, 255, 0.94);
+    --clinical-subtle: #edf3fa;
     --ink-900: #0f172a;
     --ink-700: #334155;
     --ink-500: #64748b;
-    --border-soft: rgba(15, 41, 66, 0.09);
-    --border-hover: rgba(13, 148, 136, 0.35);
+    --border-soft: rgba(15, 41, 66, 0.085);
+    --border-hover: rgba(13, 148, 136, 0.36);
     --amber-600: #b45309;
     --coral-600: #dc2626;
-    --info-green: #059669;
     --radius-sm: 10px;
     --radius-md: 16px;
-    --radius-lg: 22px;
+    --radius-lg: 24px;
     --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
-    --shadow-card: 0 2px 8px rgba(15, 41, 66, 0.04), 0 1px 2px rgba(15, 41, 66, 0.03);
-    --shadow-lift: 0 16px 32px -8px rgba(15, 41, 66, 0.11), 0 4px 10px -2px rgba(13, 148, 136, 0.08);
-    --shadow-hero: 0 24px 54px -12px rgba(6, 17, 33, 0.36);
+    --shadow-card: 0 2px 10px rgba(15, 41, 66, 0.04), 0 1px 2px rgba(15, 41, 66, 0.03);
+    --shadow-lift: 0 20px 36px -10px rgba(15, 41, 66, 0.13), 0 4px 12px -2px rgba(13, 148, 136, 0.10);
+    --shadow-hero: 0 28px 60px -14px rgba(5, 15, 30, 0.42);
 }
 
 /* Keyframes */
 @keyframes fadeUpIn {
-    from {
-        opacity: 0;
-        transform: translateY(14px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes barGrow {
-    from {
-        width: 0%;
-        opacity: 0.4;
-    }
-    to {
-        opacity: 1;
-    }
-}
-
-@keyframes borderShimmer {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+    from { width: 0%; opacity: 0.35; }
+    to   { opacity: 1; }
 }
 
 @keyframes pulseSoft {
     0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.55; transform: scale(1.18); }
+    50%      { opacity: 0.52; transform: scale(1.22); }
 }
 
-/* Global Canvas */
+@keyframes gaugeReveal {
+    from { stroke-dashoffset: 314; }
+}
+
+/* Signature Scientific Background: Cellular Micro-Lattice + Soft Ambient Glows */
 .stApp {
-    background:
-        radial-gradient(900px 420px at 85% -5%, rgba(6, 182, 212, 0.07), transparent 60%),
-        radial-gradient(760px 380px at 10% 0%, rgba(13, 148, 136, 0.06), transparent 60%),
-        var(--clinical-bg);
+    background-color: var(--clinical-bg);
+    background-image:
+        radial-gradient(960px 460px at 88% -4%, rgba(6, 182, 212, 0.09), transparent 62%),
+        radial-gradient(780px 420px at 8% 18%, rgba(13, 148, 136, 0.07), transparent 60%),
+        radial-gradient(640px 400px at 50% 95%, rgba(2, 132, 199, 0.05), transparent 65%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%230f2942' stroke-opacity='0.038' stroke-width='1'%3E%3Cpath d='M32 4 L56 18 L56 46 L32 60 L8 46 L8 18 Z'/%3E%3Ccircle cx='32' cy='32' r='1.4' fill='%230d9488' fill-opacity='0.10' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     color: var(--ink-900);
     overflow-x: hidden;
+}
+
+/* Clean Top Streamlit Header Bar */
+[data-testid="stHeader"] {
+    background: transparent !important;
+    height: 2.5rem !important;
 }
 
 h1, h2, h3, h4 {
@@ -91,14 +85,14 @@ code, .mono-metric {
 }
 
 .block-container {
-    padding-top: 1.4rem !important;
+    padding-top: 2.3rem !important;
     padding-bottom: 3.5rem !important;
     max-width: 1280px !important;
 }
 
 /* Sidebar Refinement */
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+    background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
     border-right: 1px solid var(--border-soft);
 }
 
@@ -112,51 +106,99 @@ code, .mono-metric {
 
 [data-testid="stSidebar"] [data-testid="stSidebarNav"] a:hover {
     background-color: #eaf3fc;
-    transform: translateX(2px);
+    transform: translateX(3px);
 }
 
-/* Top Navigation Bar Chrome */
+/* ============================================================================
+ * COMMERCIAL SAAS TOP NAVIGATION BAR
+ * ============================================================================ */
 [data-testid="stLayoutWrapper"]:has(.top-nav-marker) {
     background: rgba(255, 255, 255, 0.84);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--border-soft);
-    border-radius: 14px;
-    padding: 0.45rem 0.9rem;
-    margin-bottom: 1.25rem;
-    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(15, 41, 66, 0.09);
+    border-radius: 16px;
+    padding: 0.42rem 0.95rem;
+    margin-bottom: 1.35rem;
+    box-shadow: 0 6px 24px -6px rgba(15, 41, 66, 0.08);
 }
 
 [data-testid="stPageLink-NavLink"] {
-    border-radius: 9px !important;
-    padding: 0.42rem 0.7rem !important;
-    transition: all 0.2s var(--ease-premium) !important;
     position: relative;
+    border-radius: 10px !important;
+    padding: 0.44rem 0.72rem !important;
+    transition: all 0.22s var(--ease-premium) !important;
+    justify-content: center;
+}
+
+[data-testid="stPageLink-NavLink"]::after {
+    content: "";
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    bottom: 3px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #0d9488, #06b6d4);
+    transform: scaleX(0);
+    transition: transform 0.22s var(--ease-premium);
 }
 
 [data-testid="stPageLink-NavLink"]:hover {
-    background-color: rgba(13, 148, 136, 0.08) !important;
+    background-color: rgba(13, 148, 136, 0.07) !important;
+}
+
+[data-testid="stPageLink-NavLink"]:hover::after {
+    transform: scaleX(1);
 }
 
 [data-testid="stPageLink-NavLink"] p {
-    font-size: 0.86rem !important;
+    font-size: 0.84rem !important;
     font-weight: 600 !important;
     color: var(--ink-700) !important;
     white-space: nowrap;
 }
 
-/* Atmospheric Midnight Navy Landing Hero Container */
+/* Active Page Nav Indicator (zero vertical gap offset from hidden marker) */
+[data-testid="stLayoutWrapper"]:has(.top-nav-marker) [data-testid="stElementContainer"]:has(.nav-active-marker),
+[data-testid="stLayoutWrapper"]:has(.top-nav-marker) [data-testid="stElementContainer"]:has(.top-nav-marker),
+[data-testid="stLayoutWrapper"]:has(.landing-hero-marker) [data-testid="stElementContainer"]:has(.landing-hero-marker) {
+    display: none !important;
+}
+
+[data-testid="stColumn"]:has(.nav-active-marker) [data-testid="stVerticalBlock"] {
+    gap: 0 !important;
+}
+
+[data-testid="stColumn"]:has(.nav-active-marker) [data-testid="stPageLink-NavLink"] {
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.12) 0%, rgba(6, 182, 212, 0.08) 100%) !important;
+    border: 1px solid rgba(13, 148, 136, 0.22) !important;
+}
+
+[data-testid="stColumn"]:has(.nav-active-marker) [data-testid="stPageLink-NavLink"]::after {
+    transform: scaleX(1);
+}
+
+[data-testid="stColumn"]:has(.nav-active-marker) [data-testid="stPageLink-NavLink"] p {
+    color: var(--midnight-900) !important;
+    font-weight: 700 !important;
+}
+
+/* ============================================================================
+ * ATMOSPHERIC MIDNIGHT NAVY LANDING HERO + TELEMETRY DOCK
+ * ============================================================================ */
 [data-testid="stLayoutWrapper"]:has(.landing-hero-marker) {
     position: relative;
     overflow: hidden;
     background:
-        radial-gradient(700px 360px at 82% 24%, rgba(20, 184, 166, 0.24), transparent 65%),
-        radial-gradient(520px 320px at 14% 85%, rgba(56, 189, 248, 0.16), transparent 65%),
-        linear-gradient(135deg, #061121 0%, #0b223b 48%, #0e384b 100%);
+        radial-gradient(740px 380px at 80% 22%, rgba(20, 184, 166, 0.26), transparent 64%),
+        radial-gradient(540px 340px at 14% 88%, rgba(56, 189, 248, 0.18), transparent 64%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 4 L49 16 L49 40 L28 52 L7 40 L7 16 Z' fill='none' stroke='%235eead4' stroke-opacity='0.06' stroke-width='1'/%3E%3C/svg%3E"),
+        linear-gradient(135deg, #050f1e 0%, #0a2038 50%, #0d3b4e 100%);
     border-radius: var(--radius-lg);
-    padding: 2.2rem 2.4rem 2.1rem 2.4rem;
-    margin-bottom: 1.5rem;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 2.3rem 2.5rem 1.75rem 2.5rem;
+    margin-bottom: 1.45rem;
+    border: 1px solid rgba(94, 234, 212, 0.18);
     box-shadow: var(--shadow-hero);
     animation: fadeUpIn 0.55s var(--ease-premium) both;
 }
@@ -165,16 +207,17 @@ code, .mono-metric {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.34rem 0.9rem;
+    padding: 0.34rem 0.92rem;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(94, 234, 212, 0.28);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(94, 234, 212, 0.32);
     color: #99f6e4;
-    font-size: 0.74rem;
-    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.71rem;
+    font-weight: 600;
     letter-spacing: 0.07em;
     text-transform: uppercase;
-    margin-bottom: 1rem;
+    margin-bottom: 1.05rem;
 }
 
 .hero-dot {
@@ -182,45 +225,72 @@ code, .mono-metric {
     height: 7px;
     border-radius: 50%;
     background-color: #2dd4bf;
-    box-shadow: 0 0 10px #2dd4bf;
+    box-shadow: 0 0 12px #2dd4bf;
     animation: pulseSoft 2.4s ease-in-out infinite;
 }
 
 .hero-title {
     font-family: 'Plus Jakarta Sans', sans-serif !important;
-    font-size: clamp(1.9rem, 3.1vw, 2.75rem);
+    font-size: clamp(2rem, 3.25vw, 2.9rem);
     font-weight: 800;
-    line-height: 1.12;
-    letter-spacing: -0.03em;
+    line-height: 1.1;
+    letter-spacing: -0.032em;
     color: #ffffff !important;
-    margin: 0 0 0.85rem 0;
+    margin: 0 0 0.95rem 0;
 }
 
 .hero-title span.accent-text {
-    background: linear-gradient(90deg, #5eead4 0%, #38bdf8 100%);
+    background: linear-gradient(90deg, #5eead4 0%, #38bdf8 55%, #a5f3fc 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
 .hero-desc {
-    font-size: 1.02rem;
-    line-height: 1.65;
+    font-size: 1.01rem;
+    line-height: 1.66;
     color: #cbd5e1 !important;
     margin: 0 0 1.45rem 0;
     max-width: 560px;
 }
 
-.hero-meta-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem 1.25rem;
-    margin-top: 1.15rem;
-    font-size: 0.8rem;
-    color: #94a3b8;
+.hero-telemetry-dock {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    background: rgba(5, 15, 30, 0.58);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(94, 234, 212, 0.16);
+    border-radius: 14px;
+    padding: 0.9rem 1.25rem;
+    margin-top: 1.1rem;
 }
 
-.hero-meta-row strong {
-    color: #e2e8f0;
+.dock-item {
+    border-right: 1px solid rgba(148, 163, 184, 0.16);
+    padding-right: 0.75rem;
+}
+
+.dock-item:last-child {
+    border-right: none;
+    padding-right: 0;
+}
+
+.dock-val {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.28rem;
+    font-weight: 800;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+}
+
+.dock-lbl {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 0.12rem;
 }
 
 /* Sub-page Compact Atmospheric Header */
@@ -228,14 +298,15 @@ code, .mono-metric {
     position: relative;
     overflow: hidden;
     background:
-        radial-gradient(500px 220px at 90% 10%, rgba(20, 184, 166, 0.22), transparent 65%),
-        linear-gradient(135deg, #071527 0%, #0f2942 58%, #0e4154 100%);
+        radial-gradient(520px 240px at 90% 10%, rgba(20, 184, 166, 0.24), transparent 65%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 4 L49 16 L49 40 L28 52 L7 40 L7 16 Z' fill='none' stroke='%235eead4' stroke-opacity='0.05' stroke-width='1'/%3E%3C/svg%3E"),
+        linear-gradient(135deg, #061325 0%, #0f2942 56%, #0e4154 100%);
     border-radius: var(--radius-md);
     padding: 1.65rem 2rem;
     color: #ffffff;
     margin-bottom: 1.15rem;
-    box-shadow: 0 14px 32px -10px rgba(9, 26, 44, 0.28);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 16px 36px -12px rgba(9, 26, 44, 0.30);
+    border: 1px solid rgba(94, 234, 212, 0.14);
     animation: fadeUpIn 0.45s var(--ease-premium) both;
 }
 
@@ -243,21 +314,22 @@ code, .mono-metric {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.26rem 0.8rem;
-    font-size: 0.7rem;
-    font-weight: 700;
+    padding: 0.26rem 0.82rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.69rem;
+    font-weight: 600;
     letter-spacing: 0.07em;
     text-transform: uppercase;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.09);
     border: 1px solid rgba(94, 234, 212, 0.28);
     color: #99f6e4;
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.65rem;
 }
 
 .medical-hero h1 {
     color: #ffffff !important;
-    font-size: 1.9rem;
+    font-size: 1.92rem;
     font-weight: 800;
     margin: 0 0 0.35rem 0;
     line-height: 1.18;
@@ -266,22 +338,51 @@ code, .mono-metric {
 .medical-hero p {
     color: #cbd5e1 !important;
     font-size: 0.96rem;
-    line-height: 1.52;
+    line-height: 1.54;
     margin: 0;
     max-width: 780px;
 }
 
+/* Section Eyebrow & SVG Heading Row */
+.section-head {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0.35rem 0 0.85rem 0;
+}
+
+.section-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.12), rgba(2, 132, 199, 0.10));
+    border: 1px solid rgba(13, 148, 136, 0.22);
+    color: var(--teal-600);
+    flex-shrink: 0;
+}
+
+.section-head h3 {
+    margin: 0 !important;
+    font-size: 1.28rem !important;
+    font-weight: 800 !important;
+    color: var(--midnight-800) !important;
+}
+
 /* Compact Clinical Disclaimer */
 .disclaimer-banner {
-    background-color: #ffffff;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
     border: 1px solid var(--border-soft);
     border-left: 4px solid var(--cyan-600);
     border-radius: var(--radius-sm);
-    padding: 0.8rem 1.15rem;
+    padding: 0.85rem 1.15rem;
     font-size: 0.84rem;
     color: var(--ink-700);
     line-height: 1.5;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.15rem;
     box-shadow: var(--shadow-card);
 }
 
@@ -289,22 +390,41 @@ code, .mono-metric {
     color: var(--midnight-800);
 }
 
-/* Elevated Clinical Cards with 3D Hover Depth */
+/* 3D Perspective Elevated Clinical Cards */
 .clinical-card {
-    background-color: var(--clinical-surface);
+    position: relative;
+    overflow: hidden;
+    background: var(--clinical-surface);
+    backdrop-filter: blur(8px);
     border: 1px solid var(--border-soft);
     border-radius: var(--radius-md);
     padding: 1.45rem 1.55rem;
     margin-bottom: 1rem;
     box-shadow: var(--shadow-card);
-    transition: transform 0.28s var(--ease-premium), box-shadow 0.28s var(--ease-premium), border-color 0.28s var(--ease-premium);
+    transition: transform 0.32s var(--ease-premium), box-shadow 0.32s var(--ease-premium), border-color 0.32s var(--ease-premium);
     animation: fadeUpIn 0.5s var(--ease-premium) both;
 }
 
+.clinical-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 12%;
+    right: 12%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(20, 184, 166, 0.55), transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
 .clinical-card:hover {
-    transform: translateY(-4px);
+    transform: perspective(1000px) rotateX(1.2deg) translateY(-4px);
     box-shadow: var(--shadow-lift);
     border-color: var(--border-hover);
+}
+
+.clinical-card:hover::before {
+    opacity: 1;
 }
 
 .step-pill {
@@ -315,8 +435,8 @@ code, .mono-metric {
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--teal-600);
-    background-color: rgba(13, 148, 136, 0.08);
-    border: 1px solid rgba(13, 148, 136, 0.22);
+    background-color: rgba(13, 148, 136, 0.09);
+    border: 1px solid rgba(13, 148, 136, 0.24);
     padding: 0.22rem 0.65rem;
     border-radius: 9999px;
     margin-bottom: 0.7rem;
@@ -326,26 +446,26 @@ code, .mono-metric {
 .metric-box {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, #ffffff 0%, #f9fcff 100%);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, #f7fbff 100%);
     border: 1px solid var(--border-soft);
     border-top: 3px solid var(--teal-600);
     border-radius: var(--radius-md);
     padding: 1.2rem 1rem;
     text-align: center;
     box-shadow: var(--shadow-card);
-    transition: transform 0.25s var(--ease-premium), box-shadow 0.25s var(--ease-premium), border-color 0.25s var(--ease-premium);
+    transition: transform 0.28s var(--ease-premium), box-shadow 0.28s var(--ease-premium), border-color 0.28s var(--ease-premium);
     animation: fadeUpIn 0.45s var(--ease-premium) both;
 }
 
 .metric-box:hover {
-    transform: translateY(-3px);
+    transform: perspective(900px) rotateX(1.4deg) translateY(-3px);
     box-shadow: var(--shadow-lift);
     border-color: var(--border-hover);
 }
 
 .metric-box .metric-value {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 1.9rem;
+    font-size: 1.88rem;
     font-weight: 800;
     color: var(--midnight-800);
     line-height: 1.15;
@@ -353,7 +473,7 @@ code, .mono-metric {
 }
 
 .metric-box .metric-label {
-    font-size: 0.74rem;
+    font-size: 0.73rem;
     color: var(--ink-500);
     font-weight: 700;
     text-transform: uppercase;
@@ -362,13 +482,13 @@ code, .mono-metric {
 }
 
 .metric-box .metric-sub {
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: var(--teal-600);
     font-weight: 600;
     margin-top: 0.22rem;
 }
 
-/* Medically Responsible Result Assessment Cards */
+/* Medically Responsible Assessment Cards */
 .risk-card-high {
     background: linear-gradient(135deg, #fffafa 0%, #fef4f2 100%);
     border: 1px solid #fecaca;
@@ -413,22 +533,17 @@ code, .mono-metric {
     animation: fadeUpIn 0.45s var(--ease-premium) both;
 }
 
-/* Animated Horizontal Model Confidence Bars */
+/* Animated Confidence Score Bars */
 .score-bar-container {
-    background: #ffffff;
+    background: rgba(255, 255, 255, 0.96);
     border: 1px solid var(--border-soft);
     border-radius: var(--radius-md);
-    padding: 1.15rem 1.3rem;
+    padding: 1.2rem 1.35rem;
     box-shadow: var(--shadow-card);
 }
 
-.score-row {
-    margin-bottom: 0.78rem;
-}
-
-.score-row:last-child {
-    margin-bottom: 0;
-}
+.score-row { margin-bottom: 0.78rem; }
+.score-row:last-child { margin-bottom: 0; }
 
 .score-row-header {
     display: flex;
@@ -438,10 +553,7 @@ code, .mono-metric {
     margin-bottom: 0.28rem;
 }
 
-.score-row-name {
-    font-weight: 600;
-    color: var(--ink-900);
-}
+.score-row-name { font-weight: 600; color: var(--ink-900); }
 
 .score-row-pct {
     font-family: 'JetBrains Mono', monospace;
@@ -453,7 +565,7 @@ code, .mono-metric {
 .score-track {
     width: 100%;
     height: 9px;
-    background-color: #eef2f7;
+    background-color: #ebf0f6;
     border-radius: 9999px;
     overflow: hidden;
 }
@@ -468,7 +580,7 @@ code, .mono-metric {
 .badge-tag {
     display: inline-block;
     padding: 0.26rem 0.72rem;
-    font-size: 0.7rem;
+    font-size: 0.69rem;
     font-weight: 700;
     border-radius: 9999px;
     letter-spacing: 0.04em;
@@ -482,22 +594,22 @@ code, .mono-metric {
 
 /* Lesion Category Cards */
 .category-mini-card {
-    background-color: #ffffff;
+    background: rgba(255, 255, 255, 0.94);
     border: 1px solid var(--border-soft);
     border-radius: var(--radius-md);
     padding: 1.05rem 1.2rem;
     margin-bottom: 0.85rem;
     box-shadow: var(--shadow-card);
-    transition: transform 0.22s var(--ease-premium), box-shadow 0.22s var(--ease-premium), border-color 0.22s var(--ease-premium);
+    transition: transform 0.25s var(--ease-premium), box-shadow 0.25s var(--ease-premium), border-color 0.25s var(--ease-premium);
 }
 
 .category-mini-card:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
     box-shadow: var(--shadow-lift);
     border-color: var(--border-hover);
 }
 
-/* Preview Image Hover Frame */
+/* Image Frame Hover */
 [data-testid="stImage"] img {
     border-radius: 14px;
     border: 1px solid var(--border-soft);
@@ -506,7 +618,7 @@ code, .mono-metric {
 }
 
 [data-testid="stImage"] img:hover {
-    transform: scale(1.01);
+    transform: scale(1.012);
     box-shadow: var(--shadow-lift);
 }
 
@@ -525,34 +637,34 @@ code, .mono-metric {
     margin-top: 0.5rem;
 }
 
-/* Interactive Drag-and-Drop Dropzone with Animated Border on Hover */
+/* Interactive Drag-and-Drop Dropzone */
 [data-testid="stFileUploader"] section {
     position: relative;
-    background: linear-gradient(135deg, #f8fbff 0%, #f1f7fd 100%) !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, #f1f7fd 100%) !important;
     border: 2px dashed #93c5fd !important;
     border-radius: var(--radius-md) !important;
-    padding: 1.65rem 1.35rem !important;
+    padding: 1.7rem 1.35rem !important;
     transition: all 0.28s var(--ease-premium) !important;
 }
 
 [data-testid="stFileUploader"] section:hover {
     border-color: var(--teal-600) !important;
     background: linear-gradient(135deg, #f0fdfa 0%, #ecfeff 100%) !important;
-    box-shadow: 0 10px 24px -10px rgba(13, 148, 136, 0.28) !important;
-    transform: translateY(-1px);
+    box-shadow: 0 12px 28px -10px rgba(13, 148, 136, 0.30) !important;
+    transform: translateY(-2px);
 }
 
 /* Tabs */
 .stTabs [data-baseweb="tab-list"] {
     gap: 6px;
-    background-color: #eaf0f7;
+    background-color: #e7eef7;
     padding: 5px;
     border-radius: 12px;
 }
 
 .stTabs [data-baseweb="tab"] {
     border-radius: 9px;
-    padding: 0.5rem 1.05rem;
+    padding: 0.48rem 1.05rem;
     font-weight: 600;
     color: var(--ink-700);
     border: none !important;
@@ -565,16 +677,16 @@ code, .mono-metric {
     box-shadow: var(--shadow-card);
 }
 
-/* Buttons & Focus States */
+/* Primary & Secondary Buttons */
 button[kind="primary"],
 div[data-testid="stBaseButton-primary"] > button {
     background: linear-gradient(135deg, #0d9488 0%, #0891b2 100%) !important;
     color: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
     border-radius: var(--radius-sm) !important;
     font-weight: 600 !important;
-    padding: 0.62rem 1.35rem !important;
-    box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.55) !important;
+    padding: 0.56rem 1.25rem !important;
+    box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.52) !important;
     transition: transform 0.2s var(--ease-premium), box-shadow 0.2s var(--ease-premium), filter 0.2s ease !important;
 }
 
@@ -582,7 +694,7 @@ button[kind="primary"]:hover,
 div[data-testid="stBaseButton-primary"] > button:hover {
     transform: translateY(-2px) !important;
     box-shadow: 0 12px 26px -6px rgba(13, 148, 136, 0.65) !important;
-    filter: brightness(1.05);
+    filter: brightness(1.06);
 }
 
 button[kind="primary"]:active,
@@ -597,7 +709,7 @@ div[data-testid="stBaseButton-secondary"] > button {
     border: 1px solid rgba(15, 41, 66, 0.16) !important;
     border-radius: var(--radius-sm) !important;
     font-weight: 600 !important;
-    padding: 0.58rem 1.2rem !important;
+    padding: 0.54rem 1.15rem !important;
     transition: all 0.2s var(--ease-premium) !important;
 }
 
@@ -624,19 +736,42 @@ button:focus-visible,
     }
 }
 
-/* Mobile & Tablet Responsive Overrides */
+/* Mobile & Tablet Responsive Layout */
 @media (max-width: 768px) {
     .block-container {
-        padding-top: 3.1rem !important;
-        padding-left: 0.9rem !important;
-        padding-right: 0.9rem !important;
+        padding-top: 2.85rem !important;
+        padding-left: 0.85rem !important;
+        padding-right: 0.85rem !important;
+    }
+    /* Keep Top Navbar compact & horizontal on mobile */
+    [data-testid="stLayoutWrapper"]:has(.top-nav-marker) {
+        padding: 0.5rem 0.65rem !important;
+    }
+    [data-testid="stLayoutWrapper"]:has(.top-nav-marker) [data-testid="stHorizontalBlock"] {
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        gap: 0.35rem !important;
+        align-items: center !important;
+    }
+    [data-testid="stLayoutWrapper"]:has(.top-nav-marker) [data-testid="stColumn"] {
+        width: auto !important;
+        flex: 1 1 auto !important;
+        min-width: fit-content !important;
     }
     [data-testid="stLayoutWrapper"]:has(.landing-hero-marker) {
-        padding: 1.4rem 1.2rem !important;
-        border-radius: 16px;
+        padding: 1.45rem 1.2rem 1.25rem 1.2rem !important;
+        border-radius: 18px;
+    }
+    .hero-telemetry-dock {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
+    }
+    .dock-item {
+        border-right: none;
+        padding-right: 0;
     }
     .medical-hero {
-        padding: 1.3rem 1.15rem;
+        padding: 1.35rem 1.15rem;
     }
     .medical-hero h1 {
         font-size: 1.48rem;

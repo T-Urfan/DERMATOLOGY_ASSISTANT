@@ -85,3 +85,15 @@ Because Streamlit renders server-driven Python widgets inside a reactive layout 
 ## 5. Phase 8 & 9 — Compatibility & QA Checklist
 - Zero modification to `src/model.py`, `src/inference.py`, `src/prediction_service.py`, `src/preprocessing.py`, or `models/best_model.pth`.
 - Automated checks: `unittest` suite (`16` tests), `test_dataset.py`, Grad-CAM runtime check, and live Playwright/Chrome DevTools browser verification across all 5 pages (desktop + mobile viewport responsiveness, console error audit, image upload & inference execution, screenshot capture).
+
+---
+
+## 6. Master Visual Elevation Addendum (v2.0)
+
+Building directly upon the verified v1 architecture without removing or altering any backend, preprocessing, route, or evaluation logic:
+1. **Commercial SaaS Navigation Bar (`render_top_navbar`):** Replace the emoji box with a precision SVG aperture logo, add an explicit CSS active-route pill/underline indicator per page (`active_page`), embed a dedicated `"Start Analysis →"` navbar CTA pill button, make `[data-testid="stHeader"]` clean and translucent, and compact mobile navigation cleanly without vertical column bloat.
+2. **Signature Scientific Background System (`assets/style.css`):** Layer a subtle SVG cellular/microscopic lattice backdrop pattern (`opacity ~0.04`) with ambient cyan/teal radial lighting across the application canvas while keeping high-contrast white/frosted cards (`backdrop-filter: blur(10px)`).
+3. **Asymmetric Layered Hero & Docked Telemetry Strip (`app.py`):** Upgrade the Midnight Navy Hero with an integrated bottom dark-glass telemetry dock bridging the dark hero into the crisp clinical light workspace, enhanced 3D interactive volumetric sphere with concentric dermoscopic scan rings, and zero cartoon emojis in headers.
+4. **Custom SVG Vector Iconography & Non-Uniform Section Rhythm:** Replace inline emojis in headings/feature cards with crisp 1.5px stroke MedTech SVG icons inside styled badge containers; implement an asymmetric Bento layout for the workflow section and separate High-Priority Specialist vs. Standard Follow-Up diagnostic tiers cleanly.
+5. **Prediction Confidence Gauge & Subtle 3D Card Depth:** Add a precision SVG radial confidence ring indicator alongside the existing `Model Softmax Confidence` readout, subtle 3D perspective hover tilt + top-edge light sheen on cards, and full re-verification across Playwright desktop + mobile viewports.
+

@@ -1,6 +1,6 @@
 """
-Reusable UI Components, 3D Hero Visualization, Grad-CAM Explainability & Design System Helpers
-for Dermatology Assistant Streamlit Application.
+Reusable UI Components, SVG Vector Icons, 3D Hero Visualization & Design System Helpers
+for DermAssist AI (Dermatology Assistant) Streamlit Application.
 
 National University of Computer and Emerging Sciences (FAST-NUCES)
 AI2002: Artificial Intelligence - Fall 2026
@@ -29,6 +29,20 @@ from src.config import (
     MEDICAL_DISCLAIMER,
 )
 
+# Crisp 1.75px stroke clinical vector icons (Lucide/Linear aesthetic — no cartoon emojis)
+SVG_ICONS = {
+    "aperture": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="14.31" y1="8" x2="20.05" y2="17.94"/><line x1="9.69" y1="8" x2="21.17" y2="8"/><line x1="7.38" y1="12" x2="13.12" y2="2.06"/><line x1="9.69" y1="16" x2="3.95" y2="6.06"/><line x1="14.31" y1="16" x2="2.83" y2="16"/><line x1="16.62" y1="12" x2="10.88" y2="21.94"/></svg>',
+    "activity": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+    "layers": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    "cpu": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>',
+    "shield": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    "grid": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>',
+    "upload": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+    "eye": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+    "chart": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+    "users": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+}
+
 
 def load_custom_css():
     """Inject custom CSS styling from assets/style.css."""
@@ -38,32 +52,60 @@ def load_custom_css():
         st.markdown(f"<style>{css_text}</style>", unsafe_allow_html=True)
 
 
+def render_section_heading(title: str, icon_key: str = "activity"):
+    """Render crisp vector-icon section heading without raw emojis."""
+    icon_svg = SVG_ICONS.get(icon_key, SVG_ICONS["activity"])
+    html = (
+        f'<div class="section-head">'
+        f'<span class="section-icon">{icon_svg}</span>'
+        f'<h3>{title}</h3>'
+        f'</div>'
+    )
+    st.markdown(html, unsafe_allow_html=True)
+
+
 def render_top_navbar(active_page: str = "home"):
-    """Render sleek translucent top SaaS navigation bar using native st.page_link routing."""
+    """Render commercial SaaS top navigation bar with SVG logo, active route pill & CTA."""
+    logo_svg = (
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" '
+        'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
+        '<circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M7 12h10"/></svg>'
+    )
     with st.container():
         st.markdown('<div class="top-nav-marker" style="display:none;"></div>', unsafe_allow_html=True)
-        nav_cols = st.columns([2.1, 1.0, 1.15, 1.15, 1.15, 0.95], gap="small")
+        nav_cols = st.columns([1.85, 0.92, 1.08, 1.05, 1.05, 0.85, 1.25], gap="small")
+
         with nav_cols[0]:
             st.markdown(
-                """
-                <div style="display:flex; align-items:center; gap:0.55rem; padding:0.28rem 0.25rem;">
-                    <span style="display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg,#0f2942,#0d9488); color:#fff; font-size:0.9rem; font-weight:800;">+</span>
-                    <span style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:0.98rem; color:#0f2942;">DermAssist <span style="color:#0d9488;">AI</span></span>
-                </div>
-                """,
+                f'<div style="display:flex; align-items:center; gap:0.55rem; padding:0.26rem 0.15rem;">'
+                f'<span style="display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:9px; background:linear-gradient(135deg,#0f2942,#0d9488); box-shadow:0 4px 10px rgba(13,148,136,0.28);">{logo_svg}</span>'
+                f'<span style="font-family:\'Plus Jakarta Sans\',sans-serif; font-weight:800; font-size:0.98rem; color:#0f2942; white-space:nowrap;">DermAssist <span style="color:#0d9488;">AI</span></span>'
+                f'</div>',
                 unsafe_allow_html=True,
             )
 
         links = [
-            ("home", "app.py", "Overview", "🏠"),
-            ("analysis", "pages/1_🔬_Lesion_Analysis.py", "Skin Analysis", "🔬"),
-            ("info", "pages/2_📘_Model_Information.py", "Architecture", "📘"),
-            ("perf", "pages/3_📊_Model_Performance.py", "Performance", "📊"),
-            ("about", "pages/4_ℹ️_About_Project.py", "About", "ℹ️"),
+            ("home", "app.py", "Overview"),
+            ("analysis", "pages/1_🔬_Lesion_Analysis.py", "Skin Analysis"),
+            ("info", "pages/2_📘_Model_Information.py", "Architecture"),
+            ("perf", "pages/3_📊_Model_Performance.py", "Performance"),
+            ("about", "pages/4_ℹ️_About_Project.py", "About"),
         ]
-        for idx, (key, page_path, label, icon) in enumerate(links, start=1):
+        for idx, (key, page_path, label) in enumerate(links, start=1):
             with nav_cols[idx]:
-                st.page_link(page_path, label=label, icon=icon, use_container_width=True)
+                if key == active_page:
+                    st.markdown('<div class="nav-active-marker" style="display:none;"></div>', unsafe_allow_html=True)
+                st.page_link(page_path, label=label, use_container_width=True)
+
+        with nav_cols[6]:
+            if active_page != "analysis":
+                if st.button("Start Analysis →", key=f"nav_cta_{active_page}", type="primary", use_container_width=True):
+                    st.switch_page("pages/1_🔬_Lesion_Analysis.py")
+            else:
+                st.markdown(
+                    '<div style="text-align:right; padding:0.42rem 0.2rem; font-family:\'JetBrains Mono\',monospace; font-size:0.72rem; color:#0d9488; font-weight:700;">● LIVE ENGINE</div>',
+                    unsafe_allow_html=True,
+                )
 
 
 def render_sidebar():
@@ -80,40 +122,32 @@ def render_sidebar():
 
     with st.sidebar:
         st.markdown(
-            """
-            <div style="padding: 0.4rem 0 0.7rem 0;">
-                <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.15rem; font-weight: 800; color: #0f2942;">
-                    🩺 DermAssist AI
-                </div>
-                <div style="font-size: 0.77rem; color: #0d9488; font-weight: 600; margin-top: 0.15rem;">
-                    HAM10000 Decision-Support System
-                </div>
-            </div>
-            """,
+            '<div style="padding: 0.4rem 0 0.7rem 0;">'
+            '<div style="font-family: \'Plus Jakarta Sans\', sans-serif; font-size: 1.15rem; font-weight: 800; color: #0f2942;">DermAssist AI</div>'
+            '<div style="font-size: 0.77rem; color: #0d9488; font-weight: 600; margin-top: 0.15rem;">HAM10000 Decision-Support System</div>'
+            '</div>',
             unsafe_allow_html=True,
         )
 
         st.markdown("---")
         if BEST_MODEL_CHECKPOINT.exists():
-            st.success(f"🟢 **MobileNetV2 Active**\n\n`{acc_badge}`")
+            st.success(f"MobileNetV2 Active\n\n`{acc_badge}`")
         else:
-            st.error("🔴 **Model Checkpoint Missing**")
+            st.error("Model Checkpoint Missing")
 
         st.markdown(
-            """
-            <div style="background: #f8fbff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.9rem; margin-top: 0.75rem; font-size: 0.8rem; color: #475569; line-height: 1.55;">
-                <strong style="color: #0f2942;">AI2002 Semester Project</strong><br>
-                FAST-NUCES Islamabad • Fall 2026<br>
-                <span style="color: #64748b;">Path A: Software AI System</span>
-            </div>
-            """,
+            '<div style="background: #f8fbff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.9rem; margin-top: 0.75rem; font-size: 0.8rem; color: #475569; line-height: 1.55;">'
+            '<strong style="color: #0f2942;">AI2002 Semester Project</strong><br>'
+            'FAST-NUCES Islamabad • Fall 2026<br>'
+            '<span style="color: #64748b;">Path A: Software AI System</span>'
+            '</div>',
             unsafe_allow_html=True,
         )
 
 
 def render_hero_3d_widget(acc_str: str = "81.88%", auc_str: str = "0.9469"):
     """
-    Render a smooth 60fps interactive 3D-inspired volumetric neural dermoscopy sphere
+    Render a smooth 60fps interactive 3D volumetric neural dermoscopy sphere
     using zero-dependency HTML5 Canvas + mouse-reactive CSS 3D parallax rings.
     Respects prefers-reduced-motion accessibility settings.
     """
@@ -133,11 +167,11 @@ def render_hero_3d_widget(acc_str: str = "81.88%", auc_str: str = "0.9469"):
         .stage {{
             position: relative;
             width: 100%;
-            height: 330px;
+            height: 325px;
             display: flex;
             align-items: center;
             justify-content: center;
-            perspective: 950px;
+            perspective: 1000px;
         }}
         .tilt-shell {{
             position: relative;
@@ -150,23 +184,23 @@ def render_hero_3d_widget(acc_str: str = "81.88%", auc_str: str = "0.9469"):
             position: absolute;
             inset: 22px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(20, 184, 166, 0.25) 0%, rgba(6, 182, 212, 0.08) 52%, transparent 72%);
-            filter: blur(8px);
-            transform: translateZ(-20px);
+            background: radial-gradient(circle, rgba(20, 184, 166, 0.28) 0%, rgba(6, 182, 212, 0.10) 52%, transparent 72%);
+            filter: blur(10px);
+            transform: translateZ(-24px);
         }}
         .orbit-ring {{
             position: absolute;
-            inset: 14px;
+            inset: 10px;
             border-radius: 50%;
-            border: 1px solid rgba(94, 234, 212, 0.22);
+            border: 1px solid rgba(94, 234, 212, 0.25);
             transform: rotateX(68deg) rotateY(16deg);
             pointer-events: none;
         }}
         .orbit-ring-2 {{
             position: absolute;
-            inset: 34px;
+            inset: 32px;
             border-radius: 50%;
-            border: 1px dashed rgba(56, 189, 248, 0.28);
+            border: 1px dashed rgba(56, 189, 248, 0.30);
             transform: rotateX(-55deg) rotateY(-24deg);
             pointer-events: none;
         }}
@@ -179,26 +213,26 @@ def render_hero_3d_widget(acc_str: str = "81.88%", auc_str: str = "0.9469"):
         }}
         .glass-hud {{
             position: absolute;
-            background: rgba(9, 26, 44, 0.72);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(94, 234, 212, 0.30);
+            background: rgba(6, 17, 33, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(94, 234, 212, 0.32);
             border-radius: 12px;
-            padding: 8px 12px;
+            padding: 8px 13px;
             color: #f8fafc;
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
+            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.34);
             z-index: 4;
             pointer-events: none;
         }}
         .hud-top {{
-            top: 18px;
-            right: -6px;
-            transform: translateZ(36px);
+            top: 14px;
+            right: -10px;
+            transform: translateZ(38px);
         }}
         .hud-bottom {{
-            bottom: 22px;
-            left: -8px;
-            transform: translateZ(42px);
+            bottom: 18px;
+            left: -10px;
+            transform: translateZ(44px);
         }}
         .hud-label {{
             font-size: 9px;
@@ -227,7 +261,7 @@ def render_hero_3d_widget(acc_str: str = "81.88%", auc_str: str = "0.9469"):
                 <div class="hud-value">{auc_str} OvR • {acc_str} Acc</div>
             </div>
             <div class="glass-hud hud-bottom">
-                <div class="hud-label">Vision Backbone</div>
+                <div class="hud-label">Neural Backbone</div>
                 <div class="hud-value">MobileNetV2 • 7 Classes</div>
             </div>
         </div>
@@ -241,10 +275,9 @@ def render_hero_3d_widget(acc_str: str = "81.88%", auc_str: str = "0.9469"):
         const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         const W = canvas.width, H = canvas.height;
-        const CX = W / 2, CY = H / 2, R = 188;
+        const CX = W / 2, CY = H / 2, R = 190;
 
-        // Fibonacci lattice points for uniform 3D dermoscopic neural sphere
-        const N = 78;
+        const N = 84;
         const pts = [];
         const golden = Math.PI * (3 - Math.sqrt(5));
         for (let i = 0; i < N; i++) {{
@@ -269,7 +302,7 @@ def render_hero_3d_widget(acc_str: str = "81.88%", auc_str: str = "0.9469"):
                 const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
                 mouseX = nx;
                 mouseY = ny;
-                shell.style.transform = `rotateY(${{nx * 9}}deg) rotateX(${{-ny * 9}}deg)`;
+                shell.style.transform = `rotateY(${{nx * 10}}deg) rotateX(${{-ny * 10}}deg)`;
             }});
             stage.addEventListener('mouseleave', () => {{
                 mouseX = 0;
@@ -281,15 +314,15 @@ def render_hero_3d_widget(acc_str: str = "81.88%", auc_str: str = "0.9469"):
         function drawFrame() {{
             ctx.clearRect(0, 0, W, H);
 
-            // Subtle dermoscopic focal crosshairs
+            // Dermoscopic calibration reticle
             ctx.save();
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.arc(CX, CY, R * 0.72, 0, Math.PI * 2);
             ctx.stroke();
             ctx.beginPath();
-            ctx.arc(CX, CY, R * 1.12, 0, Math.PI * 2);
+            ctx.arc(CX, CY, R * 1.14, 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
 
@@ -311,15 +344,14 @@ def render_hero_3d_widget(acc_str: str = "81.88%", auc_str: str = "0.9469"):
                 }};
             }});
 
-            // Draw synaptic connections between neighboring nodes
             for (let i = 0; i < proj.length; i++) {{
                 for (let j = i + 1; j < proj.length; j++) {{
                     const dx = proj[i].sx - proj[j].sx;
                     const dy = proj[i].sy - proj[j].sy;
                     const dist = Math.hypot(dx, dy);
-                    if (dist < 105) {{
+                    if (dist < 104) {{
                         const depthAlpha = ((proj[i].z + proj[j].z) * 0.25 + 0.5);
-                        const alpha = Math.max(0.03, Math.min(0.42, (1 - dist / 105) * 0.55 * depthAlpha));
+                        const alpha = Math.max(0.03, Math.min(0.45, (1 - dist / 104) * 0.55 * depthAlpha));
                         ctx.strokeStyle = `rgba(45, 212, 191, ${{alpha.toFixed(3)}})`;
                         ctx.lineWidth = 1.3;
                         ctx.beginPath();
@@ -330,11 +362,10 @@ def render_hero_3d_widget(acc_str: str = "81.88%", auc_str: str = "0.9469"):
                 }}
             }}
 
-            // Depth sort nodes back-to-front
             proj.sort((a, b) => a.z - b.z);
             for (const p of proj) {{
                 const alpha = Math.max(0.18, Math.min(1.0, (p.z + 1.25) * 0.45));
-                const radius = (p.highlight ? 5.8 : 3.4) * p.scale * 0.75;
+                const radius = (p.highlight ? 6.0 : 3.4) * p.scale * 0.75;
                 ctx.beginPath();
                 ctx.arc(p.sx, p.sy, radius, 0, Math.PI * 2);
                 ctx.fillStyle = p.highlight
@@ -355,7 +386,7 @@ def render_hero_3d_widget(acc_str: str = "81.88%", auc_str: str = "0.9469"):
     </body>
     </html>
     """
-    components.html(html_code, height=340, scrolling=False)
+    components.html(html_code, height=330, scrolling=False)
 
 
 def render_header(
@@ -363,47 +394,85 @@ def render_header(
     subtitle: str = "Deep Learning Skin Lesion Screening & Risk Referral System",
     badge_text: str = "AI2002 Academic Prototype | Fall 2026",
 ):
-    """Render sleek midnight-navy compact page header transitioning into light clinical pages."""
-    st.markdown(
-        f"""
-        <div class="medical-hero">
-            <div class="hero-pill"><span class="hero-dot"></span> {badge_text}</div>
-            <h1>🩺 {title}</h1>
-            <p>{subtitle}</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    """Render crisp midnight-navy compact page banner transitioning into light clinical workspace."""
+    html = (
+        f'<div class="medical-hero">'
+        f'<div class="hero-pill"><span class="hero-dot"></span> {badge_text}</div>'
+        f'<h1>{title}</h1>'
+        f'<p>{subtitle}</p>'
+        f'</div>'
     )
+    st.markdown(html, unsafe_allow_html=True)
 
 
 def render_disclaimer():
-    """Render crisp clinical & educational safety notice."""
-    st.markdown(
-        """
-        <div class="disclaimer-banner">
-            <strong>⚠️ EDUCATIONAL &amp; CLINICAL RESPONSIBILITY NOTICE:</strong>
-            Academic decision-support prototype developed under AI2002 (FAST-NUCES) — <strong>NOT</strong> an FDA/CE-cleared medical device.
-            Outputs represent statistical model confidence across 7 HAM10000 categories and must <strong>never</strong> replace physical examination or biopsy by a qualified dermatologist.
-        </div>
-        """,
-        unsafe_allow_html=True,
+    """Render concise clinical & educational responsibility notice."""
+    html = (
+        '<div class="disclaimer-banner">'
+        '<strong>EDUCATIONAL &amp; CLINICAL RESPONSIBILITY NOTICE:</strong> '
+        'Academic decision-support prototype developed under AI2002 (FAST-NUCES) — <strong>NOT</strong> an FDA/CE-cleared medical device. '
+        'Outputs represent statistical model confidence across 7 HAM10000 categories and must <strong>never</strong> replace physical examination or biopsy by a qualified dermatologist.'
+        '</div>'
     )
+    st.markdown(html, unsafe_allow_html=True)
     with st.expander("Read full medical disclaimer & ethical boundaries", expanded=False):
         st.caption(MEDICAL_DISCLAIMER)
 
 
 def render_footer():
     """Render consistent clinical academic footer."""
-    st.markdown(
-        """
-        <div style="text-align: center; color: #64748b; font-size: 0.82rem; padding: 1.6rem 0 0.5rem 0; border-top: 1px solid rgba(15, 41, 66, 0.08); margin-top: 2.25rem;">
-            <strong style="color: #0f2942;">DermAssist AI — Dermatology Assistant</strong> &nbsp;•&nbsp;
-            FAST-NUCES Islamabad &nbsp;•&nbsp; AI2002 Fall 2026<br>
-            Abdullah Mohzar (24i3124) &nbsp;•&nbsp; Sarim Saeed (24i3069) &nbsp;•&nbsp; Taaha Urfan (24i3083) &nbsp;|&nbsp; Academic Research Prototype Only
-        </div>
-        """,
-        unsafe_allow_html=True,
+    html = (
+        '<div style="text-align: center; color: #64748b; font-size: 0.82rem; padding: 1.65rem 0 0.5rem 0; border-top: 1px solid rgba(15, 41, 66, 0.09); margin-top: 2.3rem;">'
+        '<strong style="color: #0f2942;">DermAssist AI — Dermatology Assistant</strong> &nbsp;•&nbsp; '
+        'FAST-NUCES Islamabad &nbsp;•&nbsp; AI2002 Fall 2026<br>'
+        'Abdullah Mohzar (24i3124) &nbsp;•&nbsp; Sarim Saeed (24i3069) &nbsp;•&nbsp; Taaha Urfan (24i3083) &nbsp;|&nbsp; Academic Research Prototype Only'
+        '</div>'
     )
+    st.markdown(html, unsafe_allow_html=True)
+
+
+def render_confidence_gauge(
+    confidence_pct: float,
+    predicted_label: str,
+    is_uncertain: bool = False,
+    is_high_priority: bool = False,
+):
+    """Render an animated SVG circular ring gauge strictly labeled as Model Confidence."""
+    radius = 48
+    circumference = 2 * 3.14159265 * radius
+    pct = max(0.0, min(100.0, float(confidence_pct)))
+    dash_offset = circumference * (1.0 - pct / 100.0)
+
+    if is_uncertain:
+        stroke_color = "#64748b"
+        status_note = "Uncertain Margin"
+    elif is_high_priority:
+        stroke_color = "#dc2626"
+        status_note = "Specialist Review Tier"
+    else:
+        stroke_color = "#0284c7"
+        status_note = "Standard Follow-Up Tier"
+
+    svg_html = (
+        '<div class="clinical-card" style="text-align:center; padding: 1.25rem 1rem; margin-bottom: 0;">'
+        '<div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:#64748b; margin-bottom:0.6rem;">Model Confidence Gauge</div>'
+        '<div style="position:relative; display:inline-block; width:124px; height:124px;">'
+        '<svg width="124" height="124" viewBox="0 0 124 124">'
+        '<circle cx="62" cy="62" r="48" fill="none" stroke="#e2e8f0" stroke-width="10"/>'
+        f'<circle cx="62" cy="62" r="48" fill="none" stroke="{stroke_color}" stroke-width="10" stroke-linecap="round" '
+        f'stroke-dasharray="{circumference:.1f}" stroke-dashoffset="{dash_offset:.1f}" '
+        'transform="rotate(-90 62 62)" style="animation: gaugeReveal 0.9s cubic-bezier(0.22,1,0.36,1) both;"/>'
+        '</svg>'
+        f'<div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">'
+        f'<div style="font-family:\'Plus Jakarta Sans\',sans-serif; font-size:1.38rem; font-weight:800; color:#0f2942;">{pct:.1f}%</div>'
+        f'<div style="font-family:\'JetBrains Mono\',monospace; font-size:0.74rem; font-weight:700; color:{stroke_color};">{predicted_label}</div>'
+        '</div>'
+        '</div>'
+        f'<div style="font-size:0.77rem; font-weight:600; color:{stroke_color}; margin-top:0.45rem;">{status_note}</div>'
+        '<div style="font-size:0.72rem; color:#64748b; margin-top:0.15rem;">Not a clinical probability</div>'
+        '</div>'
+    )
+    st.markdown(svg_html, unsafe_allow_html=True)
 
 
 def render_animated_score_bars(breakdown: List[Dict[str, Any]]):
@@ -421,8 +490,7 @@ def render_animated_score_bars(breakdown: List[Dict[str, Any]]):
         )
         tier_tag = "Specialist Review Tier" if item["is_high_priority"] else "Standard Follow-Up Tier"
         delay = f"{idx * 0.06:.2f}s"
-        # Zero leading indentation so CommonMark never parses nested lines as code blocks
-        row = (
+        rows_html.append(
             f'<div class="score-row">'
             f'<div class="score-row-header">'
             f'<span class="score-row-name"><code>{item["code"]}</code> &nbsp;{item["medical_name"]} '
@@ -434,7 +502,6 @@ def render_animated_score_bars(breakdown: List[Dict[str, Any]]):
             f'</div>'
             f'</div>'
         )
-        rows_html.append(row)
 
     container_html = (
         '<div class="score-bar-container">'
@@ -448,9 +515,7 @@ def render_animated_score_bars(breakdown: List[Dict[str, Any]]):
 
 
 def render_probability_chart(breakdown: List[Dict[str, Any]]):
-    """
-    Render an interactive Plotly horizontal bar chart of all 7 model confidence scores.
-    """
+    """Render an interactive Plotly horizontal bar chart of all 7 model confidence scores."""
     sorted_items = list(reversed(breakdown))
     categories = [f"{item['code']}  ({item['medical_name'][:22]})" for item in sorted_items]
     percentages = [item["percentage"] for item in sorted_items]
@@ -533,45 +598,41 @@ def render_referral_card(prediction_result: Dict[str, Any]):
         card_class = "risk-card-uncertain"
         header_color = "#475569"
         badge_style = "background-color: #64748b; color: #ffffff;"
-        headline_flag = "⚠️ INCONCLUSIVE OUTPUT — LOW MODEL CONFIDENCE"
+        headline_flag = "INCONCLUSIVE OUTPUT — LOW MODEL CONFIDENCE"
         tier_label = "Uncertain / Clinical Review Advised"
     elif is_high:
         card_class = "risk-card-high"
         header_color = "#b91c1c"
         badge_style = "background-color: #dc2626; color: #ffffff;"
-        headline_flag = "🔶 HIGH-PRIORITY ASSESSMENT CATEGORY PREDICTED"
+        headline_flag = "HIGH-PRIORITY ASSESSMENT CATEGORY PREDICTED"
         tier_label = "Specialist Assessment Recommended"
     else:
         card_class = "risk-card-routine"
         header_color = "#0369a1"
         badge_style = "background-color: #0284c7; color: #ffffff;"
-        headline_flag = "📋 NON-PRIORITY PATTERN PREDICTED (REQUIRES CLINICAL VERIFICATION)"
+        headline_flag = "NON-PRIORITY PATTERN PREDICTED (CLINICAL VERIFICATION ADVISED)"
         tier_label = "Clinical Correlation Recommended"
 
-    st.markdown(
-        f"""
-        <div class="{card_class}">
-            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.65rem;">
-                <span style="font-weight: 800; font-size: 0.98rem; color: {header_color};">{headline_flag}</span>
-                <span class="badge-tag" style="{badge_style}">{tier_label}</span>
-            </div>
-            <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.32rem; font-weight: 800; color: #0f2942; margin-bottom: 0.35rem;">
-                Top Predicted Category: {name} (<code>{code}</code>)
-            </div>
-            <div style="font-size: 0.88rem; font-weight: 600; color: #334155; margin-bottom: 0.65rem;">
-                Model Softmax Confidence: <span class="mono-metric" style="color: #0f2942;">{conf:.2f}%</span>
-                <span style="color: #64748b; font-weight: 500;">(Statistical network output — not a clinical probability or confirmed diagnosis)</span>
-            </div>
-            <p style="font-size: 0.94rem; color: #334155; margin-bottom: 0.8rem; line-height: 1.55;">
-                {action}
-            </p>
-            <div style="font-size: 0.84rem; color: #475569; border-top: 1px solid rgba(15, 41, 66, 0.1); padding-top: 0.55rem;">
-                <strong>Medical Responsibility Guidance:</strong> Even when the model predicts a non-malignant pattern, automated predictions have false negatives and cannot rule out skin cancer. Always seek assessment from a qualified healthcare professional.
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    html = (
+        f'<div class="{card_class}">'
+        '<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.65rem;">'
+        f'<span style="font-weight: 800; font-size: 0.94rem; letter-spacing: 0.02em; color: {header_color};">{headline_flag}</span>'
+        f'<span class="badge-tag" style="{badge_style}">{tier_label}</span>'
+        '</div>'
+        f'<div style="font-family: \'Plus Jakarta Sans\', sans-serif; font-size: 1.32rem; font-weight: 800; color: #0f2942; margin-bottom: 0.35rem;">'
+        f'Top Predicted Category: {name} (<code>{code}</code>)'
+        '</div>'
+        '<div style="font-size: 0.88rem; font-weight: 600; color: #334155; margin-bottom: 0.65rem;">'
+        f'Model Softmax Confidence: <span class="mono-metric" style="color: #0f2942;">{conf:.2f}%</span> '
+        '<span style="color: #64748b; font-weight: 500;">(Statistical network score — not a clinical probability or confirmed diagnosis)</span>'
+        '</div>'
+        f'<p style="font-size: 0.94rem; color: #334155; margin-bottom: 0.8rem; line-height: 1.55;">{action}</p>'
+        '<div style="font-size: 0.84rem; color: #475569; border-top: 1px solid rgba(15, 41, 66, 0.1); padding-top: 0.55rem;">'
+        '<strong>Medical Responsibility Guidance:</strong> Even when the model predicts a non-malignant pattern, automated predictions have false negatives and cannot rule out skin cancer. Always seek assessment from a qualified dermatologist.'
+        '</div>'
+        '</div>'
     )
+    st.markdown(html, unsafe_allow_html=True)
 
 
 def render_metrics_summary(metrics_dict: Dict[str, Any]):
@@ -587,48 +648,69 @@ def render_metrics_summary(metrics_dict: Dict[str, Any]):
 
     for col, val, label, sub in cards:
         with col:
-            st.markdown(
-                f"""
-                <div class="metric-box">
-                    <div class="metric-value">{val}</div>
-                    <div class="metric-label">{label}</div>
-                    <div class="metric-sub">{sub}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
+            html = (
+                '<div class="metric-box">'
+                f'<div class="metric-value">{val}</div>'
+                f'<div class="metric-label">{label}</div>'
+                f'<div class="metric-sub">{sub}</div>'
+                '</div>'
             )
+            st.markdown(html, unsafe_allow_html=True)
 
 
 def render_supported_categories_grid():
-    """Render responsive catalog of all 7 supported skin lesion categories."""
-    categories_info = [
+    """Render architectural grouped catalog separating High-Priority from Standard Follow-Up categories."""
+    high_priority = [
         ("MEL", "Melanoma", "High-Priority Review", "#dc2626", "#fef2f2", CLASS_DESCRIPTIONS["mel"]),
         ("BCC", "Basal Cell Carcinoma", "High-Priority Review", "#dc2626", "#fef2f2", CLASS_DESCRIPTIONS["bcc"]),
         ("AKIEC", "Actinic Keratosis / Bowen's", "High-Priority Review", "#d97706", "#fffbeb", CLASS_DESCRIPTIONS["akiec"]),
+    ]
+    standard_followup = [
         ("NV", "Melanocytic Nevus (Mole)", "Standard Follow-Up", "#0284c7", "#f0f9ff", CLASS_DESCRIPTIONS["nv"]),
         ("BKL", "Benign Keratosis-like", "Standard Follow-Up", "#0284c7", "#f0f9ff", CLASS_DESCRIPTIONS["bkl"]),
         ("DF", "Dermatofibroma", "Standard Follow-Up", "#0284c7", "#f0f9ff", CLASS_DESCRIPTIONS["df"]),
         ("VASC", "Vascular Lesion", "Standard Follow-Up", "#0284c7", "#f0f9ff", CLASS_DESCRIPTIONS["vasc"]),
     ]
 
-    cols = st.columns(2)
-    for idx, (code, name, tier, border_color, bg_color, desc) in enumerate(categories_info):
-        col = cols[idx % 2]
-        with col:
-            st.markdown(
-                f"""
-                <div class="category-mini-card" style="border-left: 4px solid {border_color}; background: linear-gradient(90deg, {bg_color} 0%, #ffffff 32%);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                        <strong style="color: #0f2942; font-size: 0.96rem;">{name} (<code style="color: {border_color};">{code}</code>)</strong>
-                        <span class="badge-tag" style="background-color: {border_color}; color: #ffffff;">{tier}</span>
-                    </div>
-                    <div style="font-size: 0.84rem; color: #475569; line-height: 1.48;">
-                        {desc}
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
+    st.markdown(
+        '<div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:#b91c1c; margin: 0.4rem 0 0.5rem 0;">'
+        'Group A • High-Priority Specialist Assessment Categories (3)'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+    cols_hp = st.columns(3, gap="medium")
+    for idx, (code, name, tier, border_color, bg_color, desc) in enumerate(high_priority):
+        with cols_hp[idx]:
+            html = (
+                f'<div class="category-mini-card" style="border-top: 3px solid {border_color}; background: linear-gradient(180deg, {bg_color} 0%, #ffffff 35%);">'
+                '<div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem;">'
+                f'<strong style="color: #0f2942; font-size: 0.94rem;">{name} (<code style="color: {border_color};">{code}</code>)</strong>'
+                '</div>'
+                f'<div style="margin-bottom: 0.45rem;"><span class="badge-tag" style="background-color: {border_color}; color: #ffffff;">{tier}</span></div>'
+                f'<div style="font-size: 0.83rem; color: #475569; line-height: 1.48;">{desc}</div>'
+                '</div>'
             )
+            st.markdown(html, unsafe_allow_html=True)
+
+    st.markdown(
+        '<div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:#0369a1; margin: 0.65rem 0 0.5rem 0;">'
+        'Group B • Standard Clinical Follow-Up Categories (4)'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+    cols_std = st.columns(2, gap="medium")
+    for idx, (code, name, tier, border_color, bg_color, desc) in enumerate(standard_followup):
+        with cols_std[idx % 2]:
+            html = (
+                f'<div class="category-mini-card" style="border-left: 4px solid {border_color}; background: linear-gradient(90deg, {bg_color} 0%, #ffffff 30%);">'
+                '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">'
+                f'<strong style="color: #0f2942; font-size: 0.95rem;">{name} (<code style="color: {border_color};">{code}</code>)</strong>'
+                f'<span class="badge-tag" style="background-color: {border_color}; color: #ffffff;">{tier}</span>'
+                '</div>'
+                f'<div style="font-size: 0.84rem; color: #475569; line-height: 1.48;">{desc}</div>'
+                '</div>'
+            )
+            st.markdown(html, unsafe_allow_html=True)
 
 
 def generate_gradcam_overlay(

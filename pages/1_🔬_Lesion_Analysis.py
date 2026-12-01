@@ -22,7 +22,9 @@ from src.ui_components import (
     render_top_navbar,
     render_sidebar,
     render_header,
+    render_section_heading,
     render_disclaimer,
+    render_confidence_gauge,
     render_animated_score_bars,
     render_probability_chart,
     render_referral_card,
@@ -46,7 +48,7 @@ render_top_navbar(active_page="analysis")
 
 render_header(
     title="Skin Lesion Analysis",
-    subtitle="Upload a dermoscopic photograph or select a held-out HAM10000 image for live MobileNetV2 inference and Grad-CAM attention visualization",
+    subtitle="Upload a dermoscopic photograph or load a held-out HAM10000 test sample for real MobileNetV2 inference and Grad-CAM attention visualization",
     badge_text="Live PyTorch Inference Workspace",
 )
 render_disclaimer()
@@ -67,8 +69,8 @@ def format_sample_label(sample_path: Path) -> str:
     if len(parts) >= 4 and parts[1].lower() in CLASS_NAMES:
         dx = parts[1].lower()
         isic_id = "_".join(parts[2:])
-        return f"🧬 {dx.upper()} — {CLASS_NAMES[dx]} ({isic_id})"
-    return f"🧪 Academic Synthetic Sample ({stem})"
+        return f"{dx.upper()} — {CLASS_NAMES[dx]} ({isic_id})"
+    return f"Academic Synthetic Sample ({stem})"
 
 
 # ------------------------------------------------------------------------------
@@ -77,9 +79,9 @@ def format_sample_label(sample_path: Path) -> str:
 col_input, col_preview = st.columns([1.08, 0.92], gap="large")
 
 with col_input:
-    st.markdown("### 📤 **1. Lesion Image Acquisition**")
+    render_section_heading("1. Lesion Image Acquisition", "upload")
 
-    tab_upload, tab_sample = st.tabs(["📁 Upload Photo (JPG / PNG)", "🧪 Real HAM10000 Test Samples"])
+    tab_upload, tab_sample = st.tabs(["Upload Photo (JPG / PNG)", "Real HAM10000 Test Samples"])
 
     with tab_upload:
         uploaded_file = st.file_uploader(
@@ -90,21 +92,19 @@ with col_input:
         )
 
         st.markdown(
-            """
-            <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin: 0.35rem 0 0.75rem 0;">
-                <span class="badge-tag badge-routine">JPG / JPEG / PNG</span>
-                <span class="badge-tag badge-routine">Min 64×64 px</span>
-                <span class="badge-tag badge-routine">Max 15 MB</span>
-                <span class="badge-tag badge-uncertain">RGB / Grayscale / RGBA</span>
-            </div>
-            """,
+            '<div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin: 0.35rem 0 0.75rem 0;">'
+            '<span class="badge-tag badge-routine">JPG / JPEG / PNG</span>'
+            '<span class="badge-tag badge-routine">Min 64×64 px</span>'
+            '<span class="badge-tag badge-routine">Max 15 MB</span>'
+            '<span class="badge-tag badge-uncertain">RGB / Grayscale / RGBA</span>'
+            '</div>',
             unsafe_allow_html=True,
         )
 
         if uploaded_file is not None:
             is_valid, err_msg, pil_img = validate_uploaded_file(uploaded_file)
             if not is_valid:
-                st.error(f"❌ **Validation Error:** {err_msg}")
+                st.error(f"Validation Error: {err_msg}")
             else:
                 st.session_state.active_image = pil_img
                 st.session_state.image_source_label = f"Uploaded File: {uploaded_file.name}"
@@ -122,7 +122,7 @@ with col_input:
                 "Choose a verified lesion sample:",
                 options=list(sample_options.keys()),
             )
-            if st.button("📥 Load Sample Into Preview", use_container_width=True, type="secondary"):
+            if st.button("Load Sample Into Preview", use_container_width=True, type="secondary"):
                 sample_path = sample_options[selected_label]
                 st.session_state.active_image = Image.open(sample_path).copy()
                 st.session_state.image_source_label = selected_label
@@ -135,41 +135,39 @@ with col_input:
         st.markdown("<div style='height: 0.45rem;'></div>", unsafe_allow_html=True)
         btn_col1, btn_col2 = st.columns([1.45, 1.0])
         with btn_col1:
-            analyze_clicked = st.button("🔬 Run Model Analysis →", type="primary", use_container_width=True)
+            analyze_clicked = st.button("Run Model Analysis →", type="primary", use_container_width=True)
         with btn_col2:
-            if st.button("🗑️ Clear Image", type="secondary", use_container_width=True):
+            if st.button("Clear Image", type="secondary", use_container_width=True):
                 st.session_state.active_image = None
                 st.session_state.analysis_result = None
                 st.session_state.image_source_label = ""
                 st.rerun()
 
 with col_preview:
-    st.markdown("### 🖼️ **2. Image Preview & Quality Verification**")
+    render_section_heading("2. Image Preview & Quality Verification", "eye")
     if st.session_state.active_image is not None:
         img = st.session_state.active_image
         w, h = img.size
         st.image(img, caption=st.session_state.image_source_label, use_container_width=True)
         st.markdown(
-            f"""
-            <div class="img-meta-bar">
-                <span><strong>Dimensions:</strong> <code>{w} × {h} px</code></span>
-                <span><strong>Color Mode:</strong> <code>{img.mode}</code></span>
-                <span style="color: #059669; font-weight: 600;">✓ Validated for 224×224 Inference</span>
-            </div>
-            """,
+            f'<div class="img-meta-bar">'
+            f'<span><strong>Dimensions:</strong> <code>{w} × {h} px</code></span>'
+            f'<span><strong>Color Mode:</strong> <code>{img.mode}</code></span>'
+            f'<span style="color: #059669; font-weight: 600;">✓ Validated for 224×224 Inference</span>'
+            f'</div>',
             unsafe_allow_html=True,
         )
     else:
         st.markdown(
-            """
-            <div class="clinical-card" style="text-align: center; padding: 3.6rem 1.5rem; border: 1.5px dashed #cbd5e1; background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);">
-                <div style="font-size: 2.5rem; margin-bottom: 0.55rem;">🔬</div>
-                <h4 style="margin: 0 0 0.4rem 0;">Ready for Lesion Upload</h4>
-                <p style="font-size: 0.9rem; color: #64748b; margin: 0;">
-                    Upload a JPG/PNG dermoscopic image or pick a real HAM10000 sample from the left panel to preview and run analysis.
-                </p>
-            </div>
-            """,
+            '<div class="clinical-card" style="text-align: center; padding: 3.6rem 1.5rem; border: 1.5px dashed #cbd5e1; background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);">'
+            '<div style="display:inline-flex; align-items:center; justify-content:center; width:52px; height:52px; border-radius:14px; background:rgba(13,148,136,0.1); color:#0d9488; margin-bottom:0.8rem;">'
+            '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'
+            '</div>'
+            '<h4 style="margin: 0 0 0.4rem 0;">Ready for Lesion Upload</h4>'
+            '<p style="font-size: 0.9rem; color: #64748b; margin: 0;">'
+            'Upload a JPG/PNG dermoscopic image or pick a real HAM10000 sample from the left panel to preview and analyze.'
+            '</p>'
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -179,17 +177,17 @@ st.markdown("---")
 # 2. INFERENCE EXECUTION WITH SMOOTH PROGRESS STATUS
 # ------------------------------------------------------------------------------
 if st.session_state.active_image is not None and "analyze_clicked" in locals() and analyze_clicked:
-    with st.status("Processing image with MobileNetV2...", expanded=False) as status:
-        st.write("Validating color channels and ImageNet normalization (`224×224`)...")
+    with st.status("Running MobileNetV2 Dermoscopic Pipeline...", expanded=False) as status:
+        st.write("Validating pixel channels and applying 224×224 ImageNet normalization...")
         try:
-            st.write("Executing PyTorch forward pass (`eval()` mode)...")
+            st.write("Computing forward pass in deterministic evaluation mode...")
             result = predict_lesion(st.session_state.active_image)
             st.session_state.analysis_result = result
-            status.update(label="Analysis complete — 7-class scores generated!", state="complete", expanded=False)
+            status.update(label="Analysis complete — 7-class model scores ready", state="complete", expanded=False)
             st.toast("Model analysis completed!", icon="✅")
         except Exception as e:
             status.update(label="Processing failed", state="error", expanded=True)
-            st.error(f"❌ **Inference Error:** Failed to process image ({str(e)}).")
+            st.error(f"Inference Error: Failed to process image ({str(e)}).")
             st.session_state.analysis_result = None
 
 # ------------------------------------------------------------------------------
@@ -201,62 +199,53 @@ if st.session_state.analysis_result is not None:
     p_mel = probs.get("mel", 0.0) * 100
     p_high_total = (probs.get("mel", 0.0) + probs.get("bcc", 0.0) + probs.get("akiec", 0.0)) * 100
 
-    st.markdown("## 📊 **Prediction Results & Assessment Guidance**")
+    render_section_heading("Prediction Results & Assessment Guidance", "activity")
 
-    # Top 3 KPI Summary Cards (Model Confidence clearly distinguished from clinical probability)
-    k1, k2, k3 = st.columns(3)
-    with k1:
-        st.markdown(
-            f"""
-            <div class="metric-box">
-                <div class="metric-value">{res['predicted_label']}</div>
-                <div class="metric-label">Primary Predicted Category</div>
-                <div class="metric-sub">{res['predicted_name'][:30]}</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+    # Asymmetric Result Overview Row: SVG Confidence Gauge + KPI Summary Cards
+    res_left, res_right = st.columns([0.36, 0.64], gap="large")
+    with res_left:
+        render_confidence_gauge(
+            confidence_pct=res["confidence_percentage"],
+            predicted_label=res["predicted_label"],
+            is_uncertain=res["is_uncertain"],
+            is_high_priority=res["is_high_priority"],
         )
-    with k2:
-        cert_label = "Uncertain (<35% or Narrow Margin)" if res["is_uncertain"] else "Model Softmax Confidence (Not Clinical Prob.)"
-        st.markdown(
-            f"""
-            <div class="metric-box">
-                <div class="metric-value">{res['confidence_percentage']:.2f}%</div>
-                <div class="metric-label">Model Confidence Score</div>
-                <div class="metric-sub">{cert_label}</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with k3:
-        mel_cue = "Above 30% MEL Cue" if p_mel >= (MELANOMA_RECALL_THRESHOLD * 100) else "Below 30% MEL Cue"
-        st.markdown(
-            f"""
-            <div class="metric-box" style="border-top-color: {'#dc2626' if p_high_total >= 40 else '#0284c7'};">
-                <div class="metric-value">{p_high_total:.1f}%</div>
-                <div class="metric-label">High-Priority Category Sum</div>
-                <div class="metric-sub">MEL: {p_mel:.1f}% ({mel_cue})</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-    st.markdown("<div style='height: 0.9rem;'></div>", unsafe_allow_html=True)
-
-    # Prominent Responsible Assessment Card
-    render_referral_card(res)
+    with res_right:
+        k1, k2 = st.columns(2)
+        with k1:
+            st.markdown(
+                '<div class="metric-box">'
+                f'<div class="metric-value">{res["predicted_label"]}</div>'
+                '<div class="metric-label">Primary Predicted Category</div>'
+                f'<div class="metric-sub">{res["predicted_name"][:32]}</div>'
+                '</div>',
+                unsafe_allow_html=True,
+            )
+        with k2:
+            mel_cue = "Above 30% MEL Cue" if p_mel >= (MELANOMA_RECALL_THRESHOLD * 100) else "Below 30% MEL Cue"
+            border_c = "#dc2626" if p_high_total >= 40 else "#0284c7"
+            st.markdown(
+                f'<div class="metric-box" style="border-top-color: {border_c};">'
+                f'<div class="metric-value">{p_high_total:.1f}%</div>'
+                '<div class="metric-label">High-Priority Category Sum</div>'
+                f'<div class="metric-sub">MEL: {p_mel:.1f}% ({mel_cue})</div>'
+                '</div>',
+                unsafe_allow_html=True,
+            )
+        st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
+        render_referral_card(res)
 
     if res["is_uncertain"]:
         st.warning(
-            "⚠️ **Uncertain Model Output:** The top softmax score is low or closely contested by competing categories. "
+            "Uncertain Model Output: The top softmax score is low or closely contested by competing categories. "
             "Uncertain predictions must never be interpreted as reassuring—professional dermatological assessment is advised."
         )
 
     # Interactive Results Tabs
     tab_bars, tab_gradcam, tab_context = st.tabs([
-        "📊 7-Class Confidence Scores",
-        "🔍 Visual Attention (Grad-CAM)",
-        "📖 Category Explanation & Next Steps",
+        "7-Class Confidence Scores",
+        "Visual Attention (Grad-CAM)",
+        "Category Explanation & Next Steps",
     ])
 
     with tab_bars:
@@ -279,7 +268,7 @@ if st.session_state.analysis_result is not None:
             st.dataframe(df_display, use_container_width=True, hide_index=True)
 
     with tab_gradcam:
-        st.markdown("#### 🔍 **MobileNetV2 Spatial Attention (Grad-CAM Saliency)**")
+        st.markdown("#### **MobileNetV2 Spatial Attention (Grad-CAM Saliency)**")
         st.caption(
             f"Visualizing gradients in the final convolutional block (`backbone.features[-1]`) for `{res['predicted_label']}`. "
             "Warmer red/yellow highlights indicate image regions that contributed most strongly to the model output."
@@ -301,33 +290,29 @@ if st.session_state.analysis_result is not None:
             st.markdown(f"**Biological Overview:** {res['description']}")
             st.markdown(f"**Recommended Action:** {res['referral']['action']}")
             st.info(
-                "**Responsible Interpretation Reminder:** Automated softmax confidence reflects statistical visual similarity "
+                "Responsible Interpretation Reminder: Automated softmax confidence reflects statistical visual similarity "
                 "to the HAM10000 training distribution—not a confirmed diagnosis. Always consult a licensed dermatologist."
             )
         with c_right:
             st.markdown(
-                """
-                <div class="clinical-card" style="background-color: #f8fbff;">
-                    <h4 style="margin-top: 0;">Standard ABCDE Lesion Reference</h4>
-                    <ul style="font-size: 0.88rem; color: #334155; line-height: 1.65; margin-bottom: 0;">
-                        <li><strong>A — Asymmetry:</strong> One half does not mirror the other half.</li>
-                        <li><strong>B — Border:</strong> Irregular, notched, or poorly defined edges.</li>
-                        <li><strong>C — Color:</strong> Multiple hues (tan, brown, black, red, white, blue).</li>
-                        <li><strong>D — Diameter:</strong> Larger than 6 mm or progressively expanding.</li>
-                        <li><strong>E — Evolution:</strong> Any change in size, shape, color, elevation, or bleeding.</li>
-                    </ul>
-                </div>
-                """,
+                '<div class="clinical-card" style="background-color: #f8fbff;">'
+                '<h4 style="margin-top: 0;">Standard ABCDE Lesion Reference</h4>'
+                '<ul style="font-size: 0.88rem; color: #334155; line-height: 1.65; margin-bottom: 0;">'
+                '<li><strong>A — Asymmetry:</strong> One half does not mirror the other half.</li>'
+                '<li><strong>B — Border:</strong> Irregular, notched, or poorly defined edges.</li>'
+                '<li><strong>C — Color:</strong> Multiple hues (tan, brown, black, red, white, blue).</li>'
+                '<li><strong>D — Diameter:</strong> Larger than 6 mm or progressively expanding.</li>'
+                '<li><strong>E — Evolution:</strong> Any change in size, shape, color, elevation, or bleeding.</li>'
+                '</ul>'
+                '</div>',
                 unsafe_allow_html=True,
             )
 
 elif st.session_state.active_image is not None and st.session_state.analysis_result is None:
     st.markdown(
-        """
-        <div style="text-align: center; color: #475569; padding: 1.5rem 0; font-size: 0.96rem;">
-            Image validated. Click <strong>"🔬 Run Model Analysis →"</strong> above to compute real MobileNetV2 predictions.
-        </div>
-        """,
+        '<div style="text-align: center; color: #475569; padding: 1.5rem 0; font-size: 0.96rem;">'
+        'Image validated. Click <strong>"Run Model Analysis →"</strong> above to compute real MobileNetV2 predictions.'
+        '</div>',
         unsafe_allow_html=True,
     )
 

@@ -23,6 +23,7 @@ from src.ui_components import (
     render_top_navbar,
     render_sidebar,
     render_header,
+    render_section_heading,
     render_disclaimer,
     render_metrics_summary,
     render_footer,
@@ -74,7 +75,7 @@ if metrics_data is None or class_df is None:
 # ------------------------------------------------------------------------------
 # 2. GLOBAL BENCHMARK KPI STRIP
 # ------------------------------------------------------------------------------
-st.markdown("## 📈 **1. Global Sealed Test Partition Metrics**")
+render_section_heading("1. Global Sealed Test Partition Metrics", "chart")
 st.markdown(
     f"Evaluated strictly on the **untouched test partition** (`data/processed/test_metadata.csv`, **N = {metrics_data['total_test_samples']:,} images**) "
     "with zero patient lesion overlap against training or validation partitions."
@@ -108,7 +109,7 @@ st.markdown("---")
 # ------------------------------------------------------------------------------
 # 3. MELANOMA SENSITIVITY & CLINICAL SAFETY AUDIT
 # ------------------------------------------------------------------------------
-st.markdown("## 🚨 **2. Melanoma Recall & Safety Transparency Audit**")
+render_section_heading("2. Melanoma Recall & Safety Transparency Audit", "shield")
 
 mel_data = metrics_data.get("melanoma_risk_analysis", {})
 col_mel1, col_mel2 = st.columns([1.2, 0.8], gap="large")
@@ -158,13 +159,13 @@ st.markdown("---")
 # ------------------------------------------------------------------------------
 # 4. INTERACTIVE PER-CLASS CHART, REPORT TABLE, CONFUSION MATRIX & HISTORY
 # ------------------------------------------------------------------------------
-st.markdown("## 📊 **3. Per-Class Performance, Confusion Matrix & Training Curves**")
+render_section_heading("3. Per-Class Performance, Confusion Matrix & Training Curves", "activity")
 
 tab_interactive, tab_table, tab_cm, tab_history = st.tabs([
-    "📈 Interactive Analytics",
-    "📋 Classification Table",
-    "🔲 Confusion Matrix",
-    "📉 Training Convergence",
+    "Interactive Analytics",
+    "Classification Table",
+    "Confusion Matrix",
+    "Training Convergence",
 ])
 
 with tab_interactive:
@@ -233,7 +234,7 @@ st.markdown("---")
 # ------------------------------------------------------------------------------
 # 5. PUBLICATION VISUALIZATIONS GALLERY
 # ------------------------------------------------------------------------------
-st.markdown("## 🖼️ **4. Analytical Visualization Gallery**")
+render_section_heading("4. Analytical Visualization Gallery", "eye")
 col_v1, col_v2 = st.columns(2, gap="large")
 
 with col_v1:
