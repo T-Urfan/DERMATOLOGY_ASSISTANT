@@ -29,6 +29,7 @@ wheels/
 # Large Raw Datasets & Export Zips (Do NOT upload gigabyte image archives or bundles)
 *.zip
 colab_trained_outputs/
+data_sret/
 data/raw/*.zip
 data/raw/*.tar.gz
 data/raw/HAM10000_images_part_1/
