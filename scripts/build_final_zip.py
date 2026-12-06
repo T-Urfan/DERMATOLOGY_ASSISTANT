@@ -13,18 +13,35 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ZIP_OUT = PROJECT_ROOT / "Dermatology_Assistant_Final_Submission.zip"
 
-EXCLUDE_PATTERNS = [
+EXCLUDE_DIRS = {
     ".venv", "venv", "env", "__pycache__", ".git", ".pytest_cache",
-    ".ipynb_checkpoints", ".DS_Store", "Thumbs.db", ".zip", ".tar.gz",
-    "HAM10000_images_part_1", "HAM10000_images_part_2", "images"
-]
+    ".ipynb_checkpoints", "colab_trained_outputs", "data_sret",
+    "HAM10000_images_part_1", "HAM10000_images_part_2",
+}
+EXCLUDE_REL_PREFIXES = (
+    "data/raw/images",
+)
+EXCLUDE_FILES = {
+    ".DS_Store", "Thumbs.db", "desktop.ini",
+}
+EXCLUDE_SUFFIXES = (".zip", ".tar.gz", ".log", ".pyc", ".pyo")
 
 
 def should_exclude(file_path: Path) -> bool:
-    path_str = str(file_path).replace("\\", "/")
-    for pat in EXCLUDE_PATTERNS:
-        if pat in path_str:
-            return True
+    try:
+        rel_path = file_path.relative_to(PROJECT_ROOT)
+    except ValueError:
+        return True
+    parts = rel_path.parts
+    if any(part in EXCLUDE_DIRS for part in parts):
+        return True
+    rel_posix = rel_path.as_posix()
+    if any(rel_posix == p or rel_posix.startswith(p + "/") for p in EXCLUDE_REL_PREFIXES):
+        return True
+    if file_path.name in EXCLUDE_FILES:
+        return True
+    if any(file_path.name.lower().endswith(sfx) for sfx in EXCLUDE_SUFFIXES):
+        return True
     return False
 
 

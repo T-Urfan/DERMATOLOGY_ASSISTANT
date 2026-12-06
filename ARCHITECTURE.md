@@ -9,17 +9,17 @@
 ## 1. High-Level Architectural Overview
 
 The system architecture follows a clean, decoupled **three-tier pattern**:
-1. **Data & Pipeline Tier (`src/data_split.py`, `src/dataset.py`):** Responsible for raw data validation, leak-free grouped partitioning by `lesion_id`, reproducible PyTorch `Dataset` wrappers, and data augmentation.
-2. **Model & Learning Tier (`src/model.py`, `src/train.py`, `src/evaluate.py`, `src/inference.py`):** Encapsulates the deep convolutional neural network (**MobileNetV2**), transfer learning classification head, weighted cross-entropy optimization, model checkpointing, evaluation engine, and thread-safe inference runner.
-3. **Presentation & Triage Tier (`app/app.py`, `app/components.py`):** A responsive Streamlit front-end providing user interactions, image validation, dynamic visual charts, clinical risk stratification, dataset documentation, and evaluation reporting.
+1. **Data & Pipeline Tier (`scripts/prepare_dataset.py`, `src/dataset.py`):** Responsible for raw data validation, leak-free grouped partitioning by `lesion_id`, reproducible PyTorch `Dataset` wrappers, and data augmentation.
+2. **Model & Learning Tier (`src/model.py`, `src/train.py`, `src/evaluate.py`, `src/inference.py`):** Encapsulates the deep convolutional neural network (**MobileNetV2**), two-stage transfer learning classification head, smoothed weighted cross-entropy optimization, model checkpointing, evaluation engine, and inference runner.
+3. **Presentation & Triage Tier (`app.py`, `pages/*.py`, `src/ui_components.py`, `src/prediction_service.py`):** A responsive 5-page Streamlit front-end providing user interactions, image validation, Grad-CAM visual attention, dynamic Plotly charts, clinical risk stratification, dataset documentation, and evaluation reporting.
 
 ```mermaid
 flowchart TD
     subgraph Data_Tier["1. Data & Preprocessing Pipeline"]
-        D1["Raw HAM10000 Dataset<br/>(Metadata CSV + Images)"] --> D2["GroupSplit by lesion_id<br/>(Prevent Patient Leakage)"]
-        D2 --> D3["Train Split (~70%)<br/>(Augmentation + Normalization)"]
-        D2 --> D4["Validation Split (~15%)<br/>(Model Selection)"]
-        D2 --> D5["Untouched Test Split (~15%)<br/>(Final Evaluation)"]
+        D1["Raw HAM10000 Dataset<br/>(Metadata CSV + Images)"] --> D2["StratifiedGroupKFold by lesion_id<br/>(Prevent Patient Leakage)"]
+        D2 --> D3["Train Split (6,678 imgs)<br/>(Augmentation + Normalization)"]
+        D2 --> D4["Validation Split (1,323 imgs)<br/>(Model Selection)"]
+        D2 --> D5["Untouched Test Split (2,014 imgs)<br/>(Final Evaluation)"]
     end
 
     subgraph Model_Tier["2. Deep Learning Core (PyTorch)"]
@@ -57,10 +57,10 @@ The HAM10000 ("Human Against Machine with 10,000 training images") dataset conta
 ### 2.2 Leak-Free Partitioning Algorithm
 To guarantee strict statistical independence:
 1. All unique `lesion_id`s are extracted alongside their primary diagnostic label (`dx`).
-2. A **Group-Based Partitioning** (`GroupShuffleSplit` on `lesion_id`) is performed:
-   - **Training Set (~70%):** Used exclusively for backpropagation and parameter updates.
-   - **Validation Set (~15%):** Used exclusively for epoch validation, learning rate scheduling, and early stopping.
-   - **Test Set (~15%):** Sealed and untouched until final post-training evaluation.
+2. A **Group-Based Partitioning** (`StratifiedGroupKFold` on `lesion_id`) is performed:
+   - **Training Set (6,678 images / 4,980 lesions):** Used exclusively for backpropagation and parameter updates.
+   - **Validation Set (1,323 images / 995 lesions):** Used exclusively for epoch validation, learning rate scheduling, and checkpoint selection.
+   - **Test Set (2,014 images / 1,495 lesions):** Sealed and untouched until final post-training evaluation.
 3. A formal automated unit test verifies:
    $$\text{Train}_{\text{lesions}} \cap \text{Val}_{\text{lesions}} = \emptyset, \quad \text{Train}_{\text{lesions}} \cap \text{Test}_{\text{lesions}} = \emptyset, \quad \text{Val}_{\text{lesions}} \cap \text{Test}_{\text{lesions}} = \emptyset$$
 
@@ -82,7 +82,7 @@ The system classifies images into the seven recognized HAM10000 classes:
 ## 3. Deep Learning Model Architecture (MobileNetV2)
 
 ### 3.1 Why MobileNetV2?
-- **Parameter Efficiency:** MobileNetV2 uses approximately 3.5 million parameters—vastly more lightweight than ResNet-50 (~25M) or VGG-16 (~138M).
+- **Parameter Efficiency:** MobileNetV2 uses `2,554,119` (`2.55M`) parameters (`9.98 MB` checkpoint)—vastly more lightweight than ResNet-50 (~25M) or VGG-16 (~138M).
 - **Point-of-Care Suitability:** Fast CPU inference latency (< 100 ms on a standard Intel Core i5), enabling real-time deployment on standard clinician laptops without high-end GPU hardware.
 - **Inverted Residual Blocks & Linear Bottlenecks:** Memory-efficient feature reuse with skip connections between thin bottleneck layers, preserving manifold structure in dermatoscopic feature spaces.
 

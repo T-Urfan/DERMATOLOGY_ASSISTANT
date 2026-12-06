@@ -292,7 +292,10 @@ def run_model_inference_on_test_set(
 
     logger.info(f"Loading trained model from {checkpoint_path} onto {dev}...")
     model = build_model(pretrained=False, freeze_backbone=False)
-    ckpt = torch.load(checkpoint_path, map_location=dev)
+    try:
+        ckpt = torch.load(checkpoint_path, map_location=dev, weights_only=False)
+    except TypeError:
+        ckpt = torch.load(checkpoint_path, map_location=dev)
     
     if isinstance(ckpt, dict) and "model_state_dict" in ckpt:
         model.load_state_dict(ckpt["model_state_dict"])

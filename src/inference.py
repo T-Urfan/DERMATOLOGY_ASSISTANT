@@ -89,7 +89,10 @@ class SkinLesionPredictor:
         self.model = build_model(pretrained=False, freeze_backbone=False)
 
         # Load weights
-        checkpoint = torch.load(self.checkpoint_path, map_location=self.device)
+        try:
+            checkpoint = torch.load(self.checkpoint_path, map_location=self.device, weights_only=False)
+        except TypeError:
+            checkpoint = torch.load(self.checkpoint_path, map_location=self.device)
         if isinstance(checkpoint, dict) and "state_dict" in checkpoint:
             self.model.load_state_dict(checkpoint["state_dict"])
             self.metadata = checkpoint.get("metadata", {})

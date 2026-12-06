@@ -52,7 +52,8 @@ class TestStreamlitAppIntegrity(unittest.TestCase):
 
     def test_validate_uploaded_file_valid_image(self):
         """Test valid JPG image upload."""
-        im = Image.new("RGB", (300, 300), color=(100, 150, 200))
+        arr = np.random.randint(60, 200, (300, 300, 3), dtype=np.uint8)
+        im = Image.fromarray(arr, "RGB")
         buf = io.BytesIO()
         im.save(buf, format="JPEG")
         mock_file = MockUploadedFile("test_lesion.jpg", buf.getvalue())
@@ -95,6 +96,55 @@ class TestStreamlitAppIntegrity(unittest.TestCase):
         is_valid, err, pil_img = validate_uploaded_file(mock_file)
         self.assertFalse(is_valid)
         self.assertIn("dimensions", err)
+
+    def test_validate_uploaded_file_blank_rejected(self):
+        """Blank solid-color uploads must be rejected immediately on upload."""
+        blank = Image.new("RGB", (224, 224), color=(255, 255, 255))
+        buf = io.BytesIO()
+        blank.save(buf, format="PNG")
+        mock_file = MockUploadedFile("blank.png", buf.getvalue())
+
+        is_valid, err, pil_img = validate_uploaded_file(mock_file)
+        self.assertFalse(is_valid)
+        self.assertIsNone(pil_img)
+        self.assertTrue("blank" in err.lower() or "variance" in err.lower())
+
+    def test_validate_uploaded_file_rgba_white_background(self):
+        """Transparent RGBA PNGs must composite onto white, not black."""
+        arr = np.zeros((224, 224, 4), dtype=np.uint8)
+        arr[60:160, 60:160] = [120, 60, 40, 255]  # opaque center lesion patch
+        rgba_im = Image.fromarray(arr, mode="RGBA")
+        buf = io.BytesIO()
+        rgba_im.save(buf, format="PNG")
+        mock_file = MockUploadedFile("transparent.png", buf.getvalue())
+
+        is_valid, err, pil_img = validate_uploaded_file(mock_file)
+        self.assertTrue(is_valid, f"RGBA upload failed unexpectedly: {err}")
+        self.assertEqual(pil_img.mode, "RGB")
+        self.assertEqual(pil_img.getpixel((5, 5)), (255, 255, 255))
+
+    def test_melanoma_recall_override_triage(self):
+        """P(MEL) >= 0.30 must trigger High-Priority Referral even if another class is argmax."""
+        from unittest.mock import patch
+        import torch
+
+        class FakeModel:
+            def eval(self):
+                pass
+            def __call__(self, x):
+                # Argmax is 'nv' (idx 5), while P(mel) (idx 4) >= 0.30
+                logits = torch.tensor([[-5.0, -5.0, -5.0, -5.0, 0.0, 0.25, -5.0]])
+                return logits
+
+        arr = np.random.randint(40, 220, (224, 224, 3), dtype=np.uint8)
+        img = Image.fromarray(arr)
+        with patch("src.prediction_service.load_cached_model", return_value=(FakeModel(), torch.device("cpu"))):
+            res = predict_lesion(img)
+
+        self.assertEqual(res["predicted_code"], "nv")
+        self.assertTrue(res["is_high_priority"])
+        self.assertTrue(res["mel_override"])
+        self.assertIn("High-Priority", res["referral"]["tier"])
 
     def test_predict_lesion_structure_and_types(self):
         """Execute real model forward pass and verify full dictionary contract."""

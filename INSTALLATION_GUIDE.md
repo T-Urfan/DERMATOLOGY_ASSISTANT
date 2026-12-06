@@ -15,7 +15,7 @@
 
 ### Software Prerequisites:
 - **Operating System:** Windows 10/11, Ubuntu 20.04+, or macOS 12+.
-- **Python:** Python 3.10, 3.11, or 3.12 (64-bit).
+- **Python:** Python 3.10 – 3.14 (64-bit; Python 3.12 recommended for Streamlit Community Cloud).
 - **Git:** Installed and configured in PATH.
 
 ---
@@ -25,8 +25,8 @@
 ### Step 1: Clone or Extract Repository
 Open PowerShell (Windows) or Terminal (Linux/macOS):
 ```bash
-git clone https://github.com/<YOUR_USERNAME>/Dermatology_Assistant.git
-cd Dermatology_Assistant
+git clone https://github.com/T-Urfan/DERMATOLOGY_ASSISTANT.git
+cd DERMATOLOGY_ASSISTANT
 ```
 
 ### Step 2: Create a Dedicated Virtual Environment
@@ -85,8 +85,8 @@ To verify that the installation and model inference pipeline are operating with 
 # Run complete 23-case automated QA verification:
 python scripts/run_qa_tests.py
 
-# Or execute standard unit tests:
-python -m unittest discover tests
+# Or execute all 27 unit tests:
+python -m pytest tests/ -v
 ```
 
 ---
@@ -102,7 +102,7 @@ python scripts/evaluate_model.py
 
 ### Issue 2: `FileNotFoundError: models/best_model.pth`
 **Cause:** Model checkpoint was not cloned or downloaded.  
-**Resolution:** Verify that `models/best_model.pth` (12.5 MB) exists. If missing, retrieve it from the repository release artifacts or retrain using `python scripts/train_model.py`.
+**Resolution:** Verify that `models/best_model.pth` (9.98 MB) exists. If missing, pull the latest repository commit or retrain using `python scripts/train_model.py`.
 
 ### Issue 3: Port 8501 is Already in Use
 **Cause:** Another background instance of Streamlit is running.  

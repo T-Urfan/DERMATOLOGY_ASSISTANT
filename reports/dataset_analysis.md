@@ -96,22 +96,20 @@ A critical architectural finding from our empirical inspection is the multi-acqu
 
 ---
 
-## 4. Stratified Group Splitting Methodology (70 / 15 / 15)
+## 4. Stratified Group Splitting Methodology (`StratifiedGroupKFold`)
 
-To guarantee 100% statistical isolation while maintaining class representation, we developed and executed a **Stratified Group Partitioning Algorithm**:
-1. Aggregate the dataset at the unique `lesion_id` level.
-2. Group lesions by their confirmed diagnostic label (`dx`).
-3. For each diagnostic category, deterministically shuffle the unique lesions using `RANDOM_SEED = 42`.
-4. Allocate 70% of lesions to Train, 15% to Validation, and 15% to Test.
-5. Map every image associated with a given `lesion_id` exclusively to that lesion's designated partition.
+To guarantee 100% statistical isolation while maintaining class representation across all 7 categories, partitioning was executed using **`StratifiedGroupKFold`** grouped strictly by **`lesion_id`**:
+1. Aggregate the dataset at the unique `lesion_id` level (`7,470` unique physical lesions).
+2. Partition lesions via `StratifiedGroupKFold` (`random_state=42`) so class proportions remain balanced across Train, Validation, and Test.
+3. Map every image associated with a given `lesion_id` exclusively to that lesion's designated partition.
 
 ### Partitioning Results
 ```
 Total Dataset: 10,015 Images (7,470 Unique Lesions)
 │
-├── Training Set (69.74%):    6,984 Images | 5,230 Unique Lesions
-├── Validation Set (15.34%):  1,536 Images | 1,120 Unique Lesions
-└── Test Set (14.93%):        1,495 Images | 1,120 Unique Lesions
+├── Training Set (66.68%):    6,678 Images | 4,980 Unique Lesions
+├── Validation Set (13.21%):  1,323 Images |   995 Unique Lesions
+└── Test Set (20.11%):        2,014 Images | 1,495 Unique Lesions
 ```
 
 ### Formal Disjointness Verification
@@ -124,15 +122,15 @@ $$\text{Val}_{\text{images}} \cap \text{Test}_{\text{images}} = \emptyset \quad 
 
 ### Partition Class Distribution Alignment
 
-| Class | Full Dataset % | Train Split % (6,984 imgs) | Val Split % (1,536 imgs) | Test Split % (1,495 imgs) |
+| Class | Full Dataset % | Train Split % (6,678 imgs) | Val Split % (1,323 imgs) | Test Split % (2,014 imgs) |
 | :--- | :---: | :---: | :---: | :---: |
-| **`nv`** | 66.95% | **67.05%** | **66.54%** | **66.89%** |
-| **`mel`** | 11.11% | **11.07%** | **11.20%** | **11.24%** |
-| **`bkl`** | 10.97% | **11.05%** | **11.07%** | **10.50%** |
-| **`bcc`** | 5.13% | **5.17%** | **4.95%** | **5.15%** |
-| **`akiec`** | 3.27% | **3.22%** | **3.32%** | **3.41%** |
-| **`vasc`** | 1.42% | **1.42%** | **1.50%** | **1.34%** |
-| **`df`** | 1.15% | **1.02%** | **1.43%** | **1.47%** |
+| **`nv`** | 66.95% | **67.03%** | **65.46%** | **67.68%** |
+| **`mel`** | 11.11% | **10.75%** | **13.08%** | **11.02%** |
+| **`bkl`** | 10.97% | **11.19%** | **11.11%** | **10.18%** |
+| **`bcc`** | 5.13% | **5.30%** | **4.54%** | **4.97%** |
+| **`akiec`** | 3.27% | **3.22%** | **3.33%** | **3.38%** |
+| **`vasc`** | 1.42% | **1.35%** | **1.36%** | **1.69%** |
+| **`df`** | 1.15% | **1.17%** | **1.13%** | **1.09%** |
 
 *Observation: The relative class proportions remain consistent across all three splits, ensuring unbiased training, reliable model selection, and realistic test evaluation.*
 
@@ -140,27 +138,15 @@ $$\text{Val}_{\text{images}} \cap \text{Test}_{\text{images}} = \emptyset \quad 
 
 ## 5. Class Imbalance Mitigation Strategy
 
-To prevent the deep neural network from predicting the dominant `nv` class for every lesion, we implement **Class-Weighted Cross-Entropy Loss**.
+To prevent the deep neural network from predicting the dominant `nv` class for every lesion, training uses **Smoothed Inverse-Frequency Weighted Cross-Entropy Loss** with Label Smoothing ($\epsilon = 0.05$):
 
 ### Mathematical Formulation
-$$w_c = \frac{N_{\text{train}}}{C \times N_{c,\text{train}}}$$
-where:
-- $N_{\text{train}} = 6,984$ (total training samples)
-- $C = 7$ (number of classes)
-- $N_{c,\text{train}}$ = number of training samples in class $c$
-
-### Computed Training Weights
-- **`df` (Dermatofibroma):** **14.0523** (Most heavily weighted due to extreme sparsity: 71 samples)
-- **`vasc` (Vascular Lesion):** **10.0779** (99 samples)
-- **`akiec` (Actinic Keratosis):** **4.4343** (225 samples)
-- **`bcc` (Basal Cell Carcinoma):** **2.7638** (361 samples)
-- **`mel` (Melanoma):** **1.2907** (773 samples)
-- **`bkl` (Benign Keratosis):** **1.2924** (772 samples)
-- **`nv` (Melanocytic Nevus):** **0.2131** (Downweighted majority: 4,683 samples)
+$$w_c = \sqrt{\frac{N_{\text{train}}}{C \times N_{c,\text{train}}}}$$
+where $N_{\text{train}} = 6{,}678$ (total training samples), $C = 7$, and $N_{c,\text{train}}$ is the class count in the training partition.
 
 > [!NOTE]
 > **Why Not Aggressive Oversampling?**  
-> Artificially duplicating images of minority classes (like duplicating 71 `df` images 60 times) causes the network to memorize specific illumination artifacts, hair follicles, and dermatoscope lens rings present in those exact 71 photos. Combining mild data augmentation with exact mathematical loss weighting ensures clean gradient updates without synthetic overfitting.
+> Artificially duplicating minority images causes the network to memorize specific illumination artifacts, hair follicles, and dermatoscope lens rings. Combining mild data augmentation with smoothed mathematical loss weighting and label smoothing (`0.05`) stabilizes minority gradients without overfitting.
 
 ---
 
@@ -194,19 +180,15 @@ This guarantees repeatable and reliable evaluation.
 3. `src/dataset.py`: PyTorch `HAM10000Dataset`, DataLoader factory, and class weight calculator.
 4. `src/data_analysis.py`: Statistical EDA and matplotlib visualization generator.
 5. `scripts/prepare_dataset.py`: Automated pipeline runner producing validated splits.
-6. `data/processed/train_metadata.csv`: 6,984 training records (leak-free).
-7. `data/processed/val_metadata.csv`: 1,536 validation records (leak-free).
-8. `data/processed/test_metadata.csv`: 1,495 test records (leak-free).
+6. `data/processed/train_metadata.csv`: 6,678 training records (`4,980` lesions, leak-free).
+7. `data/processed/val_metadata.csv`: 1,323 validation records (`995` lesions, leak-free).
+8. `data/processed/test_metadata.csv`: 2,014 test records (`1,495` lesions, leak-free).
 9. `data/processed/split_summary.json`: Complete machine-readable audit trail.
 10. `reports/figures/`: High-resolution figures (`class_imbalance.png`, `images_per_lesion.png`, `demographics.png`).
 
 ---
 
-## 8. Identified Operational Issues & Immediate Next Steps
+## 8. Training & Sample Demo Assets
 
-1. **Physical Image Files:**
-   The metadata CSV has been downloaded, validated, and partitioned into clean train/val/test splits. The raw JPEG images (approx. 2.6 GB total across `HAM10000_images_part_1` and `HAM10000_images_part_2`) need to be placed into `data/raw/images/` or `data/raw/` by the user from Kaggle (`nightfury007/ham10000-isic2018-raw`).
-2. **PyTorch Installation:**
-   `pandas`, `numpy`, `pillow`, `matplotlib` are installed. Installing `torch` and `torchvision` (via `pip install --default-timeout=1000 torch torchvision`) will activate GPU/CPU tensor execution in the DataLoader.
-3. **Representative Demo Samples:**
-   Curating a small set of sample test images (1-2 per class) into `data/samples/` will enable instantaneous testing and UI demonstration even before full multi-gigabyte training runs.
+1. **Colab T4 GPU Training:** Full 25-epoch two-stage transfer learning ran on the complete 10,015 HAM10000 images via `notebooks/ham10000-mobilenetv2-training-colab.ipynb`, producing `models/best_model.pth` (`9.98 MB`, `81.88%` sealed test accuracy, `0.9469` Macro OvR ROC-AUC).
+2. **Representative Demo Samples:** Seven verified held-out test images (`data/samples/sample_*_ISIC_*.jpg`, one per class) enable instant offline and Streamlit Cloud demonstrations.

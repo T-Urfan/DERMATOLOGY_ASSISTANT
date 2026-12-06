@@ -193,7 +193,7 @@ def create_presentation():
     add_bullets(tb8.text_frame, [
         ("Input Validation Gate:", "Decodes image, checks dimensions (min 64x64), verifies format (JPG/PNG), and filters blank frames."),
         ("RGBA Alpha Compositing:", "Transparent PNGs composited onto pure white background to avoid black edge artifacts."),
-        ("Spatial Normalization:", "Bicubic interpolation downsampling to 224 x 224 pixels (3 channels)."),
+        ("Spatial Normalization:", "Bilinear interpolation downsampling to 224 x 224 pixels (3 channels)."),
         ("ImageNet Standardization:", "Channel-wise z-score scaling: Mean=[0.485, 0.456, 0.406], Std=[0.229, 0.224, 0.225]."),
         ("Training Augmentation:", "Random horizontal/vertical flips, rotations (±20°), and mild color jittering to prevent overfitting.")
     ])
@@ -207,7 +207,7 @@ def create_presentation():
         ("Depthwise Separable Convolutions:", "Splits standard 3x3 convolutions into depthwise and pointwise layers (8x-9x MAC reduction)."),
         ("Inverted Residual Blocks:", "Skip connections connect narrow bottleneck layers rather than wide representations, saving memory."),
         ("Linear Bottlenecks:", "Omits non-linear ReLU in narrow layers to preserve manifold expressiveness."),
-        ("Parameter Sizing:", "Total model contains only 2,554,119 parameters (~12.5 MB checkpoint), ideal for web and cloud deployment.")
+        ("Parameter Sizing:", "Total model contains 2,554,119 parameters (9.98 MB inference checkpoint), ideal for web and cloud deployment.")
     ])
 
     # 10. Transfer Learning
@@ -215,9 +215,9 @@ def create_presentation():
     add_header(s10, "Two-Stage Transfer Learning Protocol")
     tb10 = s10.shapes.add_textbox(Inches(0.8), Inches(1.8), Inches(11.7), Inches(5.0))
     add_bullets(tb10.text_frame, [
-        ("Pretrained Knowledge:", "Initialized with ImageNet weights, retaining low-level edge, contour, and texture detectors."),
-        ("Stage 1 - Classifier Head Warmup:", "Backbone is 100% frozen. Gradients train only the newly attached Dropout(0.3) + Linear(1280, 7) head under AdamW (LR = 1e-4) to avoid catastrophic forgetting."),
-        ("Stage 2 - End-to-End Fine-Tuning:", "All backbone convolutional layers are unfrozen. High-level filters adapt to dermoscopic vascular and pigment structures under reduced learning rate (1e-5) with cosine annealing.")
+        ("Pretrained Knowledge:", "Initialized with ImageNet1K_V2 weights, retaining low-level edge, contour, and texture detectors."),
+        ("Stage 1 - Classifier Head Warmup (Epochs 1–5):", "Backbone is 100% frozen. Gradients train only the custom 256-unit head (Dropout(0.3) -> Linear(1280,256) -> BN -> ReLU -> Dropout(0.21) -> Linear(256,7)) under AdamW (LR = 3e-4)."),
+        ("Stage 2 - End-to-End Fine-Tuning (Epochs 6–25):", "Entire backbone unfrozen with differential AdamW rates (features = 5e-5, head = 2e-4) and cosine annealing to specialize filters on dermoscopic pigment and vascular patterns.")
     ], header_color=TEAL)
 
     # 11. Training Methodology
@@ -225,8 +225,8 @@ def create_presentation():
     add_header(s11, "Model Training Methodology & Hyperparameters")
     tb11 = s11.shapes.add_textbox(Inches(0.8), Inches(1.8), Inches(11.7), Inches(5.0))
     add_bullets(tb11.text_frame, [
-        ("Batch Size & Optimization:", "Batch size = 32 with AdamW optimizer (weight decay = 1e-4) to prevent weight explosion."),
-        ("Loss Function:", "Weighted Cross-Entropy Loss applying inverse class frequencies to counter severe natural class skew."),
+        ("Batch Size & Optimization:", "Batch size = 32 with AdamW optimizer (weight decay = 1e-4) across 25 epochs on NVIDIA T4 GPU."),
+        ("Loss Function:", "Smoothed inverse-frequency Cross-Entropy Loss (sqrt weights) with label smoothing (0.05) to counter class skew."),
         ("Validation Checkpoint Tracking:", "Monitored validation Macro F1-score rather than raw accuracy to prevent majority nevus bias."),
         ("Early Stopping:", "Patience = 5 epochs on validation Macro F1 to safeguard against late-stage overfitting.")
     ])
@@ -245,7 +245,7 @@ def create_presentation():
     add_bullets(tb13.text_frame, [
         ("Medical Technology Theme:", "Soft blue background (#f8fafc), navy cards (#0f2942), and teal accents (#0d9488)."),
         ("Multi-Page Navigation:", "1. Home Dashboard  •  2. Skin Lesion Analysis  •  3. Architecture  •  4. Evaluation  •  5. About"),
-        ("Streamlit Resource Caching:", "Model loaded once via @st.cache_resource, eliminating reloading overhead on UI reruns."),
+        ("Streamlit Resource Caching:", "Model loaded once via @st.cache_resource, paired with live Grad-CAM spatial attention & P(MEL)>=0.30 triage override."),
         ("Input Flexibility:", "Allows uploading JPG/PNG or selecting from pre-packaged academic lesion samples for instant testing.")
     ])
 
@@ -331,10 +331,10 @@ def create_presentation():
 
     pts20 = [
         "✓ Demonstrated complete end-to-end AI engineering lifecycle from raw data to web application.",
-        "✓ Enforced strict zero data leakage by grouping partitions on patient lesion_id.",
-        "✓ Developed production-grade Streamlit application achieving 26.19 ms CPU inference latency.",
-        "✓ Verified 100% pass rate across 23 automated functional and machine learning test cases.",
-        "✓ Upheld strict scientific and ethical AI principles by presenting honest, authentic evaluation results."
+        "✓ Enforced strict zero data leakage by grouping partitions on patient lesion_id (6,678 / 1,323 / 2,014).",
+        "✓ Developed production-grade Streamlit application achieving 62.31 ms mean CPU inference latency & 9.98 MB checkpoint.",
+        "✓ Verified 100% pass rate across 27 unit tests & 23 automated functional/ML QA test cases.",
+        "✓ Repository: https://github.com/T-Urfan/DERMATOLOGY_ASSISTANT — Ready for Live Demonstration!"
     ]
     for t in pts20:
         p = tf20.add_paragraph()

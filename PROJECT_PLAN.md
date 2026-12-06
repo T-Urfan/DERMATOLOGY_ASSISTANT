@@ -51,8 +51,8 @@ flowchart TD
 ### Phase 1: Environment Setup & Project Foundation (Days 1–2)
 - **Goal:** Establish a robust development environment, directory structure, dependency tracking, and baseline documentation.
 - **Tasks:**
-  - Initialize modular directory layout (`src/`, `data/`, `models/`, `app/`, `tests/`, `docs/`, `notebooks/`).
-  - Create `requirements.txt` specifying compatible versions of PyTorch, torchvision, Streamlit, scikit-learn, pandas, matplotlib, seaborn, and pillow.
+  - Initialize modular directory layout (`src/`, `pages/`, `data/`, `models/`, `tests/`, `docs/`, `reports/`, `scripts/`).
+  - Create `requirements.txt` specifying CPU-optimized PyTorch, torchvision, Streamlit, Plotly, pandas, matplotlib, and pillow.
   - Set up configuration management (`src/config.py`) storing paths, model parameters, and medical risk thresholds.
   - Implement Git version control hygiene with an appropriate `.gitignore`.
 
@@ -61,7 +61,7 @@ flowchart TD
 - **Tasks:**
   - Download HAM10000 dataset (Kaggle ISIC 2018 raw: metadata CSV + image directories).
   - Validate image file paths, check for corrupt images, and match `image_id` against CSV records.
-  - **Data Leakage Mitigation:** Perform **Group-Based Partitioning** using `lesion_id` (via `GroupShuffleSplit` or custom hash partition). Multiple images of the same physical lesion must strictly reside in only ONE split (Train: ~70%, Validation: ~15%, Test: ~15%).
+  - **Data Leakage Mitigation:** Perform **Group-Based Partitioning** using `lesion_id` (`StratifiedGroupKFold`). Multiple images of the same physical lesion strictly reside in only ONE split (Train: `6,678` / ~66.7%, Validation: `1,323` / ~13.2%, Test: `2,014` / ~20.1%).
   - Conduct thorough EDA: class distributions, demographic distributions (age, sex, anatomical localization), and image dimensional consistency.
   - Persist immutable split index CSVs (`train_metadata.csv`, `val_metadata.csv`, `test_metadata.csv`).
 
@@ -153,8 +153,8 @@ flowchart TD
 
 | Identified Risk | Severity | Mitigation Strategy |
 | :--- | :--- | :--- |
-| **Hardware Constraints (CPU-only Intel i5-8365U)** | High | 1. Use MobileNetV2 (efficient, lightweight ~3.5M parameters).<br>2. Freeze backbone layers and only train linear classification head during early iterations.<br>3. Use smaller input resolution ($224 \times 224$) and batch size (16 or 32).<br>4. Leverage free Kaggle/Google Colab GPU for training the full model, saving `best_model.pth` back into the repository for local CPU inference. |
+| **Hardware Constraints (CPU-only Intel i5-8365U)** | High | 1. Use MobileNetV2 (efficient, lightweight `2.55M` parameters, `9.98 MB` checkpoint).<br>2. Two-stage transfer learning (frozen head warmup then end-to-end fine-tuning).<br>3. Use `224 × 224` resolution and batch size `32`.<br>4. Train on T4 GPU, saving `best_model.pth` back into the repository for fast local CPU inference. |
 | **Data Leakage across Lesion IDs** | Critical | Enforce strict `GroupShuffleSplit` on `lesion_id`. Assert programmatic disjoint check in tests before any training occurs. |
 | **Severe Class Imbalance (`nv` dominance)** | High | Apply weighted CrossEntropyLoss using inverse class frequencies and evaluate Macro F1 / Balanced Accuracy rather than standard accuracy. |
 | **Invalid Image Uploads in Streamlit** | Medium | Implement strict image validation filters (PIL integrity check, color variance check, minimum size thresholds) with graceful error notices. |
-| **Multi-Laptop Demo Requirement (-20% penalty)** | High | Ensure self-contained repository with complete `requirements.txt` and cached model weights so all 3 members can run `streamlit run app/app.py` locally without internet reliance. |
+| **Multi-Laptop Demo Requirement (-20% penalty)** | High | Ensure self-contained repository with complete `requirements.txt` and cached model weights so all 3 members can run `streamlit run app.py` locally without internet reliance. |

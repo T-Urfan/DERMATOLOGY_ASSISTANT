@@ -51,12 +51,15 @@ class HAM10000Dataset(BASE_DATASET_CLASS):
         dataframe: Union[pd.DataFrame, str, Path],
         transform=None,
         is_training: bool = False,
+        allow_missing_fallback: bool = False,
     ):
         """
         Args:
             dataframe: pd.DataFrame or path to split CSV.
             transform: Callable transform (torchvision transforms or custom).
             is_training: Whether this dataset is used for training (affects fallback transforms).
+            allow_missing_fallback: If False (default), raise FileNotFoundError when an image file
+                is missing on disk instead of silently returning an all-zero tensor.
         """
         if isinstance(dataframe, (str, Path)):
             self.df = pd.read_csv(dataframe)
@@ -64,6 +67,7 @@ class HAM10000Dataset(BASE_DATASET_CLASS):
             self.df = dataframe.copy().reset_index(drop=True)
 
         self.is_training = is_training
+        self.allow_missing_fallback = allow_missing_fallback
 
         # Set transforms
         if transform is not None:
@@ -99,9 +103,13 @@ class HAM10000Dataset(BASE_DATASET_CLASS):
             except Exception:
                 img = None
 
-        # If image cannot be read or path does not exist, generate synthetic tensor or raise
+        # If image cannot be read or path does not exist, fail loudly unless explicitly allowed
         if img is None:
-            # Fallback for evaluation / testing when full image directory is pending download
+            if not self.allow_missing_fallback:
+                raise FileNotFoundError(
+                    f"Image file not found or unreadable for image_id='{image_id}' "
+                    f"(image_path='{image_path}'). Refusing to substitute blank zero-tensors."
+                )
             np_arr = np.zeros((3, 224, 224), dtype=np.float32)
             if TORCH_AVAILABLE:
                 tensor = torch.from_numpy(np_arr)

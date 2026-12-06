@@ -1,4 +1,7 @@
-# Core Deep Learning Engine (PyTorch CPU / GPU)
+# PyTorch CPU Wheels (lightweight for local & Streamlit Community Cloud deployment)
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# Core Deep Learning Engine (PyTorch CPU)
 torch>=2.2.0
 torchvision>=0.17.0
 

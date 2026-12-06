@@ -64,6 +64,10 @@ if "uploader_nonce" not in st.session_state:
     st.session_state.uploader_nonce = 0
 if "last_uploaded_file_id" not in st.session_state:
     st.session_state.last_uploaded_file_id = None
+if "gradcam_cache_key" not in st.session_state:
+    st.session_state.gradcam_cache_key = None
+if "gradcam_image" not in st.session_state:
+    st.session_state.gradcam_image = None
 
 
 def format_sample_label(sample_path: Path) -> str:
@@ -115,6 +119,8 @@ with col_input:
                     st.session_state.active_image = pil_img
                     st.session_state.image_source_label = f"Uploaded File: {uploaded_file.name}"
                     st.session_state.analysis_result = None
+                    st.session_state.gradcam_cache_key = None
+                    st.session_state.gradcam_image = None
                     st.session_state.last_uploaded_file_id = file_uid
 
     with tab_sample:
@@ -135,6 +141,8 @@ with col_input:
                 st.session_state.active_image = Image.open(sample_path).copy()
                 st.session_state.image_source_label = selected_label
                 st.session_state.analysis_result = None
+                st.session_state.gradcam_cache_key = None
+                st.session_state.gradcam_image = None
                 st.session_state.uploader_nonce += 1
                 st.session_state.last_uploaded_file_id = None
                 st.rerun()
@@ -150,6 +158,8 @@ with col_input:
             if st.button("Clear Image", type="secondary", use_container_width=True):
                 st.session_state.active_image = None
                 st.session_state.analysis_result = None
+                st.session_state.gradcam_cache_key = None
+                st.session_state.gradcam_image = None
                 st.session_state.image_source_label = ""
                 st.session_state.uploader_nonce += 1
                 st.session_state.last_uploaded_file_id = None
@@ -285,7 +295,11 @@ if st.session_state.analysis_result is not None:
             f"Visualizing gradients in the final convolutional block (`backbone.features[-1]`) for `{res['predicted_label']}`. "
             "Warmer red/yellow highlights indicate image regions that contributed most strongly to the model output."
         )
-        gradcam_img = generate_gradcam_overlay(st.session_state.active_image, res["predicted_code"])
+        cache_key = (st.session_state.image_source_label, res["predicted_code"], res["confidence_percentage"])
+        if st.session_state.gradcam_cache_key != cache_key:
+            st.session_state.gradcam_image = generate_gradcam_overlay(st.session_state.active_image, res["predicted_code"])
+            st.session_state.gradcam_cache_key = cache_key
+        gradcam_img = st.session_state.gradcam_image
         if gradcam_img is not None:
             g1, g2 = st.columns(2, gap="large")
             with g1:

@@ -9,6 +9,7 @@ Authors: Abdullah Mohzar (24i3124), Sarim Saeed (24i3069), Taaha Urfan (24i3083)
 
 import json
 import sys
+import threading
 from pathlib import Path
 from typing import Dict, List, Any, Optional
 import numpy as np
@@ -599,8 +600,22 @@ def render_referral_card(prediction_result: Dict[str, Any]):
     action = ref["action"]
     is_uncertain = prediction_result["is_uncertain"]
     is_high = prediction_result["is_high_priority"]
+    mel_override = prediction_result.get("mel_override", False)
+    combined_override = prediction_result.get("combined_override", False)
 
-    if is_uncertain:
+    if mel_override:
+        card_class = "risk-card-high"
+        header_color = "#b91c1c"
+        badge_style = "background-color: #dc2626; color: #ffffff;"
+        headline_flag = "HIGH-PRIORITY SAFETY OVERRIDE — MELANOMA CUE ≥ 30%"
+        tier_label = "Specialist Assessment Recommended"
+    elif combined_override:
+        card_class = "risk-card-high"
+        header_color = "#b91c1c"
+        badge_style = "background-color: #dc2626; color: #ffffff;"
+        headline_flag = "HIGH-PRIORITY ESCALATION — COMBINED RISK CUE ≥ 40%"
+        tier_label = "Specialist Assessment Recommended"
+    elif is_uncertain:
         card_class = "risk-card-uncertain"
         header_color = "#475569"
         badge_style = "background-color: #64748b; color: #ffffff;"
@@ -719,6 +734,9 @@ def render_supported_categories_grid():
             st.markdown(html, unsafe_allow_html=True)
 
 
+_GRADCAM_LOCK = threading.Lock()
+
+
 def generate_gradcam_overlay(
     image: Image.Image,
     target_class_code: str,
@@ -727,6 +745,7 @@ def generate_gradcam_overlay(
     """
     Generate a genuine Grad-CAM visual attention heatmap overlay on the input image
     using the cached MobileNetV2 model's final convolutional block (backbone.features[-1]).
+    Thread-safe against concurrent Streamlit sessions sharing @st.cache_resource.
     """
     try:
         import torch
@@ -739,35 +758,40 @@ def generate_gradcam_overlay(
         if target_idx is None:
             return None
 
-        rgb_img = image.convert("RGB")
+        if image.mode == "RGBA":
+            rgb_img = Image.new("RGB", image.size, (255, 255, 255))
+            rgb_img.paste(image, mask=image.split()[3])
+        else:
+            rgb_img = image.convert("RGB")
         chw = preprocess_numpy(rgb_img)
         input_tensor = torch.from_numpy(chw).unsqueeze(0).to(device)
         input_tensor.requires_grad_(True)
 
-        captured = []
-        target_layer = model.backbone.features[-1]
+        with _GRADCAM_LOCK:
+            captured = []
+            target_layer = model.backbone.features[-1]
 
-        def fwd_hook(_module, _inp, out):
-            out.retain_grad()
-            captured.append(out)
+            def fwd_hook(_module, _inp, out):
+                out.retain_grad()
+                captured.append(out)
 
-        handle = target_layer.register_forward_hook(fwd_hook)
+            handle = target_layer.register_forward_hook(fwd_hook)
 
-        try:
-            model.eval()
+            try:
+                model.eval()
+                model.zero_grad(set_to_none=True)
+                logits = model(input_tensor)
+                score = logits[0, target_idx]
+                score.backward()
+            finally:
+                handle.remove()
+
+            if not captured or captured[0].grad is None:
+                return None
+
+            act = captured[0][0].detach()
+            grad = captured[0].grad[0].detach()
             model.zero_grad(set_to_none=True)
-            logits = model(input_tensor)
-            score = logits[0, target_idx]
-            score.backward()
-        finally:
-            handle.remove()
-
-        if not captured or captured[0].grad is None:
-            return None
-
-        act = captured[0][0].detach()
-        grad = captured[0].grad[0].detach()
-        model.zero_grad(set_to_none=True)
 
         weights = grad.mean(dim=(1, 2), keepdim=True)
         cam = torch.relu((weights * act).sum(dim=0)).cpu().numpy()

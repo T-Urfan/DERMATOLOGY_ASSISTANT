@@ -35,6 +35,8 @@ from src.config import (
     CLASS_NAMES,
     CLASS_DESCRIPTIONS,
     RISK_MAPPING,
+    MELANOMA_RECALL_THRESHOLD,
+    MALIGNANCY_COMBINED_THRESHOLD,
     MEDICAL_DISCLAIMER,
     IMAGE_SIZE,
     NORMALIZE_MEAN,
@@ -91,7 +93,10 @@ def _load_pytorch_model(checkpoint_path: Optional[Path] = None):
     logger.info(f"Loading MobileNetV2 checkpoint from {ckpt_path} on {device}...")
 
     model = build_model(pretrained=False, freeze_backbone=False)
-    checkpoint = torch.load(ckpt_path, map_location=device)
+    try:
+        checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
+    except TypeError:
+        checkpoint = torch.load(ckpt_path, map_location=device)
 
     if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint:
         model.load_state_dict(checkpoint["model_state_dict"])
@@ -154,9 +159,14 @@ def validate_uploaded_file(uploaded_file) -> Tuple[bool, Optional[str], Optional
             None,
         )
 
-    # Convert to standard RGB
-    if pil_img.mode != "RGB":
-        pil_img = pil_img.convert("RGB")
+    # Convert to standard 3-channel RGB (with white-background RGBA alpha compositing)
+    # and verify pixel variance (reject blank/solid images immediately on upload)
+    is_quality_valid, quality_err, pil_img = validate_image_quality(
+        pil_img,
+        min_resolution=(MIN_IMAGE_DIM, MIN_IMAGE_DIM),
+    )
+    if not is_quality_valid:
+        return False, quality_err, None
 
     return True, None, pil_img
 
@@ -222,10 +232,38 @@ def predict_lesion(
     is_uncertain = (top_conf < LOW_CONFIDENCE_THRESHOLD) or (margin < 0.05)
 
     # Step 6: Transparent Documented Referral Stratification
-    # High-priority referral categories: MEL, BCC, AKIEC
-    is_high_priority = top_code in HIGH_PRIORITY_CLASSES
+    # High-priority categories: MEL, BCC, AKIEC + clinical safety recall thresholds
+    p_mel = class_probs["mel"]
+    total_high_priority_prob = class_probs["mel"] + class_probs["bcc"] + class_probs["akiec"]
+    mel_override = (p_mel >= MELANOMA_RECALL_THRESHOLD) and (top_code != "mel")
+    combined_override = (
+        (total_high_priority_prob >= MALIGNANCY_COMBINED_THRESHOLD)
+        and (top_code not in HIGH_PRIORITY_CLASSES)
+        and not mel_override
+    )
+    is_high_priority = (top_code in HIGH_PRIORITY_CLASSES) or mel_override or combined_override
 
-    if is_uncertain:
+    if mel_override:
+        referral_tier = "High-Priority Referral (Melanoma Safety Override)"
+        referral_severity = "danger"
+        referral_flag = "🚨 HIGH-PRIORITY REFERRAL — MELANOMA CUE ABOVE 30%"
+        referral_badge = "badge-high"
+        referral_action = (
+            f"Safety Recall Override: Although the top category was {CLASS_NAMES[top_code]} ({top_conf_pct:.1f}%), "
+            f"Melanoma confidence reached {p_mel*100:.1f}% (≥ {MELANOMA_RECALL_THRESHOLD*100:.0f}% screening cue). "
+            "Prompt face-to-face dermatologist examination and dermoscopy are strongly recommended."
+        )
+    elif combined_override:
+        referral_tier = "High-Priority Referral (Combined Risk Threshold)"
+        referral_severity = "danger"
+        referral_flag = "⚠️ SPECIALIST ASSESSMENT — COMBINED HIGH-PRIORITY CUE ≥ 40%"
+        referral_badge = "badge-high"
+        referral_action = (
+            f"Combined High-Priority Cue: Although the top category was {CLASS_NAMES[top_code]} ({top_conf_pct:.1f}%), "
+            f"the summed MEL + BCC + AKIEC probability reached {total_high_priority_prob*100:.1f}% "
+            f"(≥ {MALIGNANCY_COMBINED_THRESHOLD*100:.0f}% triage threshold). Specialist dermatological evaluation is advised."
+        )
+    elif is_uncertain:
         referral_tier = "Uncertain / Inconclusive"
         referral_severity = "warning"
         referral_flag = "⚠️ INCONCLUSIVE – LOW MODEL CONFIDENCE"
@@ -235,7 +273,7 @@ def predict_lesion(
             "This result is UNCERTAIN and must NOT be considered reassuring. "
             "A comprehensive in-person dermatological examination with dermoscopy is strongly advised."
         )
-    elif is_high_priority:
+    elif top_code in HIGH_PRIORITY_CLASSES:
         referral_tier = "High-Priority Referral"
         referral_severity = "danger"
         referral_flag = "🚨 HIGH-PRIORITY REFERRAL RECOMMENDED"
@@ -294,6 +332,8 @@ def predict_lesion(
         "confidence_percentage": top_conf_pct,
         "is_uncertain": is_uncertain,
         "is_high_priority": is_high_priority,
+        "mel_override": mel_override,
+        "combined_override": combined_override,
         "description": CLASS_DESCRIPTIONS[top_code],
         "referral": {
             "tier": referral_tier,

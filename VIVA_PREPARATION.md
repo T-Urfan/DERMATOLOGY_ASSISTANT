@@ -10,7 +10,7 @@
 When defending this project before the university evaluation committee:
 1. **Highlight Engineering Rigor:** Emphasize our strict zero data leakage splitting grouped by `lesion_id`, modular code structure, and automated 23-test QA suite.
 2. **Present Real Benchmark Results & Safety Honesty:** Confidently walk through our genuine **81.88% test accuracy** and **0.9469 Macro ROC-AUC** (all 7 classes $> 0.90$ AUC), while candidly explaining the remaining **100 Melanoma false negatives** ($54.95\%$ argmax recall / $61.71\%$ at `P(mel) >= 0.30`) so the committee sees authentic clinical-safety awareness.
-3. **Showcase Real-World Deployment:** Emphasize the live Streamlit application operating with **26.19 ms CPU inference latency** and the transparent clinical referral protocol.
+3. **Showcase Real-World Deployment:** Emphasize the live Streamlit application operating with **62.31 ms mean CPU inference latency** and the transparent clinical referral protocol.
 
 ---
 
@@ -18,7 +18,7 @@ When defending this project before the university evaluation committee:
 
 ### Q1: Why did you choose MobileNetV2 instead of heavier architectures like ResNet-50 or VGG-16?
 **Model Answer:**  
-*"MobileNetV2 was selected because primary care clinics and telemedicine triage points frequently operate on standard CPU workstations without dedicated NVIDIA GPUs. Standard VGG-16 has over 138 million parameters and ResNet-50 has 25 million. MobileNetV2 uses depthwise separable convolutions and inverted residuals to achieve high representational power with only 2.55 million parameters and a 12.5 MB checkpoint. Our benchmarks show an average CPU inference latency of 29.46 ms (34 predictions/second), enabling instantaneous, low-cost screening."*
+*"MobileNetV2 was selected because primary care clinics and telemedicine triage points frequently operate on standard CPU workstations without dedicated NVIDIA GPUs. Standard VGG-16 has over 138 million parameters and ResNet-50 has 25 million. MobileNetV2 uses depthwise separable convolutions and inverted residuals to achieve high representational power with only 2,554,119 parameters and a 9.98 MB checkpoint. Our benchmarks show an average CPU inference latency of 62.31 ms (16.05 predictions/second), enabling instantaneous, low-cost screening."*
 
 ---
 
@@ -31,7 +31,7 @@ When defending this project before the university evaluation committee:
 ### Q3: Explain your Two-Stage Transfer Learning protocol. Why not train the whole network from the start?
 **Model Answer:**  
 *"If we update all layers simultaneously from the start, large random gradients from the newly initialized linear classification head would propagate back and cause catastrophic forgetting—destroying the valuable pretrained low-level edge and texture detectors in the ImageNet backbone.  
-In **Stage 1**, we freeze the entire backbone and train only our custom Dropout(0.3) + Linear(1280, 7) head under AdamW (LR = $10^{-4}$). Once the head is stable, in **Stage 2** we unfreeze the backbone and fine-tune all layers end-to-end under a reduced learning rate ($10^{-5}$) with cosine annealing so high-level convolutional filters adapt to dermoscopic pigment networks."*
+In **Stage 1** (Epochs 1–5), we freeze the entire backbone and train only our custom `Dropout(0.3) -> Linear(1280, 256) -> BatchNorm1d(256) -> ReLU -> Dropout(0.21) -> Linear(256, 7)` head under AdamW (LR = $3 \times 10^{-4}$). Once the head is stable, in **Stage 2** (Epochs 6–25) we unfreeze the backbone and fine-tune end-to-end under differential learning rates (backbone features LR = $5 \times 10^{-5}$, head LR = $2 \times 10^{-4}$) with cosine annealing, smoothed class weights, and label smoothing (0.05) so convolutional filters adapt to dermoscopic pigment networks."*
 
 ---
 
@@ -69,7 +69,7 @@ For $3 \times 3$ kernels ($D_K = 3$), this reduces computations by approximately
 - **MEL (Melanoma):** Highly aggressive, prone to rapid lymph node and distant metastasis; early excision is lifesaving.  
 - **BCC (Basal Cell Carcinoma):** Malignant skin cancer capable of extensive local tissue invasion and disfigurement.  
 - **AKIEC (Actinic Keratosis):** Pre-malignant squamous cell carcinoma in situ with potential to turn invasive.  
-Therefore, these three categories automatically trigger a **High-Priority Referral** recommending immediate face-to-face biopsy. BKL, DF, NV, and VASC trigger a **Routine Review** recommendation. If model confidence is $< 35\%$, the prediction is explicitly flagged as **Inconclusive** and never described as reassuring."*
+Therefore, these three categories—as well as any lesion with `P(MEL) >= 0.30` or combined `P(MEL+BCC+AKIEC) >= 0.40`—automatically trigger a **High-Priority Referral** recommending prompt face-to-face dermatologist assessment and biopsy. BKL, DF, NV, and VASC below safety thresholds trigger a **Routine Clinical Review** recommendation. If model confidence is $< 35\%$ or margin $< 5\%$ (without triggering the MEL override), the prediction is explicitly flagged as **Inconclusive** and never described as reassuring."*
 
 ---
 

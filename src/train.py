@@ -227,13 +227,15 @@ class DermatologyTrainer:
         train_df: pd.DataFrame,
         val_df: pd.DataFrame,
         stage1_epochs: int = 5,
-        stage2_epochs: int = 5,
+        stage2_epochs: int = 20,
         resume_checkpoint: bool = False,
     ) -> Dict:
         """
         Execute Two-Stage Transfer Learning:
-          Stage 1: Frozen backbone (train classifier head only).
-          Stage 2: Unfreeze top residual blocks with reduced learning rate.
+          Stage 1: Frozen backbone (train classifier head only, lr=3e-4).
+          Stage 2: Unfreeze full backbone with differential learning rates
+                   (features lr=5e-5, classifier head lr=2e-4), smoothed class weights,
+                   and label smoothing (0.05).
         """
         from src.model import build_model
         from src.dataset import HAM10000Dataset, compute_class_weights
@@ -242,10 +244,10 @@ class DermatologyTrainer:
         start_time = time.time()
         logger.info(f"Starting Training: {len(train_df)} train images, {len(val_df)} val images.")
 
-        # Compute balanced class weights for loss function
-        weights_info = compute_class_weights(train_df, method="balanced")
+        # Compute smoothed inverse-frequency class weights for loss function
+        weights_info = compute_class_weights(train_df, method="smoothed")
         class_weights_tensor = torch.tensor(weights_info["weights_array"], dtype=torch.float32).to(self.device)
-        criterion = nn.CrossEntropyLoss(weight=class_weights_tensor)
+        criterion = nn.CrossEntropyLoss(weight=class_weights_tensor, label_smoothing=0.05)
 
         # Build DataLoaders
         train_ds = HAM10000Dataset(train_df, is_training=True)
@@ -265,33 +267,45 @@ class DermatologyTrainer:
         # Safe resume mechanism
         if resume_checkpoint and self.latest_checkpoint_path.exists():
             logger.info(f"Resuming training from checkpoint: {self.latest_checkpoint_path}")
-            ckpt = torch.load(self.latest_checkpoint_path, map_location=self.device)
+            try:
+                ckpt = torch.load(self.latest_checkpoint_path, map_location=self.device, weights_only=False)
+            except TypeError:
+                ckpt = torch.load(self.latest_checkpoint_path, map_location=self.device)
             model.load_state_dict(ckpt["model_state_dict"])
             start_epoch = ckpt["epoch"] + 1
             best_val_f1 = ckpt.get("best_val_f1", 0.0)
             history = ckpt.get("history", [])
 
         total_epochs = stage1_epochs + stage2_epochs
+        optimizer = None
+        scheduler = None
 
         for epoch in range(start_epoch, total_epochs + 1):
             epoch_start = time.time()
 
-            # Stage transition: Switch from Stage 1 (Frozen) to Stage 2 (Fine-tuning)
+            # Stage transition: Switch from Stage 1 (Frozen) to Stage 2 (End-to-End Fine-tuning)
             if epoch <= stage1_epochs:
                 stage = "Stage 1 (Head Tuning)"
-                lr = self.learning_rate
-                if epoch == start_epoch or epoch == 1:
+                if optimizer is None or epoch == 1:
                     model.freeze_backbone()
-                    optimizer = AdamW(filter(lambda p: p.requires_grad, model.parameters()), lr=lr, weight_decay=WEIGHT_DECAY)
-                    scheduler = CosineAnnealingLR(optimizer, T_max=stage1_epochs, eta_min=1e-6)
+                    stage1_lr = 3e-4 if self.learning_rate == LEARNING_RATE else self.learning_rate
+                    optimizer = AdamW(filter(lambda p: p.requires_grad, model.parameters()), lr=stage1_lr, weight_decay=WEIGHT_DECAY)
+                    scheduler = CosineAnnealingLR(optimizer, T_max=max(1, stage1_epochs), eta_min=1e-5)
             else:
                 stage = "Stage 2 (Fine-Tuning)"
-                lr = self.learning_rate * 0.1  # Smaller learning rate for fine-tuning
-                if epoch == stage1_epochs + 1:
-                    logger.info("Unfreezing deep inverted residual blocks for Stage 2 fine-tuning...")
-                    model.unfreeze_deep_layers(num_blocks=4)
-                    optimizer = AdamW(filter(lambda p: p.requires_grad, model.parameters()), lr=lr, weight_decay=WEIGHT_DECAY)
-                    scheduler = CosineAnnealingLR(optimizer, T_max=stage2_epochs, eta_min=1e-7)
+                if optimizer is None or epoch == stage1_epochs + 1:
+                    logger.info("Unfreezing full MobileNetV2 backbone with differential learning rates for Stage 2 fine-tuning...")
+                    model.unfreeze_backbone()
+                    head_lr = self.learning_rate
+                    backbone_lr = head_lr * 0.25
+                    optimizer = AdamW(
+                        [
+                            {"params": model.backbone.features.parameters(), "lr": backbone_lr},
+                            {"params": model.backbone.classifier.parameters(), "lr": head_lr},
+                        ],
+                        weight_decay=WEIGHT_DECAY,
+                    )
+                    scheduler = CosineAnnealingLR(optimizer, T_max=max(1, stage2_epochs), eta_min=1e-6)
 
             # Train and Validate
             train_loss, train_metrics = self.train_epoch(model, train_loader, criterion, optimizer)
@@ -404,7 +418,7 @@ class DermatologyTrainer:
                 "num_classes": 7,
                 "in_features": 1280,
                 "classifier_head": "Dropout(0.3) -> Linear(1280, 256) -> BatchNorm1d(256) -> ReLU -> Dropout(0.21) -> Linear(256, 7)",
-                "loss_function": "CrossEntropyLoss with Inverse Class Frequency Weights",
+                "loss_function": "CrossEntropyLoss with Smoothed Inverse-Frequency Weights & Label Smoothing (0.05)",
                 "optimizer": "AdamW",
                 "learning_rate": self.learning_rate,
                 "weight_decay": WEIGHT_DECAY,

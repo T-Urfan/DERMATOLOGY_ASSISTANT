@@ -59,9 +59,9 @@ def generate_system_architecture_diagram():
             fontsize=12, fontweight="bold", color="#0f2942")
     
     prep_boxes = [
-        ("Format & Integrity Check\n(Decode verification)", 4.9, "#f8fafc", "#94a3b8"),
+        ("Format & Integrity Check\n(Decode + Variance Gate)", 4.9, "#f8fafc", "#94a3b8"),
         ("Dimension Validation\n(min 64x64 pixels)", 3.7, "#f8fafc", "#94a3b8"),
-        ("Bicubic Interpolation\n(Resize to 224x224)", 2.5, "#f8fafc", "#94a3b8"),
+        ("Bilinear Interpolation\n(Resize to 224x224)", 2.5, "#f8fafc", "#94a3b8"),
         ("ImageNet Normalization\n(Channel mean & std)", 1.5, "#f8fafc", "#94a3b8"),
     ]
     for text, y, fc, ec in prep_boxes:
@@ -78,9 +78,9 @@ def generate_system_architecture_diagram():
     
     dl_boxes = [
         ("Pretrained Backbone\n(Inverted Residuals)", 4.9, "#f0fdfa", "#0d9488"),
-        ("Depthwise Separable\nConvolutions (3.5M params)", 3.7, "#f0fdfa", "#0d9488"),
-        ("Dropout Regularization\n(p = 0.3)", 2.5, "#f8fafc", "#94a3b8"),
-        ("Linear Head + Softmax\n(7 Class Probabilities)", 1.5, "#f0fdfa", "#0d9488"),
+        ("Depthwise Separable\nConvolutions (2.55M params)", 3.7, "#f0fdfa", "#0d9488"),
+        ("2-Layer MLP Head\n(1280 -> 256 -> 7, Dropout)", 2.5, "#f8fafc", "#94a3b8"),
+        ("Softmax + Grad-CAM\n(7 Class Probabilities)", 1.5, "#f0fdfa", "#0d9488"),
     ]
     for text, y, fc, ec in dl_boxes:
         p = patches.FancyBboxPatch((7.7, y - 0.4), 2.6, 0.7, boxstyle="round,pad=0.1", fc=fc, ec=ec, lw=1)
@@ -95,7 +95,7 @@ def generate_system_architecture_diagram():
             fontsize=12, fontweight="bold", color="#0f2942")
     
     data_boxes = [
-        ("best_model.pth\n(12.5 MB Checkpoint)", 4.9, "#fffbeb", "#d97706"),
+        ("best_model.pth\n(9.98 MB Checkpoint)", 4.9, "#fffbeb", "#d97706"),
         ("HAM10000 Dataset\n(10,015 Records)", 3.7, "#f8fafc", "#94a3b8"),
         ("Sealed Test Split\n(Zero Data Leakage)", 2.5, "#f0fdf4", "#16a34a"),
         ("Audit & Benchmarks\n(test_metrics.json)", 1.5, "#f8fafc", "#94a3b8"),
@@ -173,7 +173,7 @@ def generate_data_pipeline_diagram():
         ("Raw HAM10000", "10,015 images\n7,470 unique lesions\n7 diagnostic classes", 1.5, "#f1f5f9", "#475569"),
         ("Grouped Splitting", "StratifiedGroupKFold\nGrouped by lesion_id\nStrict zero overlap", 4.5, "#f0fdf4", "#16a34a"),
         ("Sealed Partitions", "Train: 6,678 cases\nVal: 1,323 cases\nTest: 2,014 cases", 7.5, "#fffbeb", "#d97706"),
-        ("Tensor Preparation", "Bicubic to 224x224\nFloat32 scaling [0, 1]\nImageNet normalization", 10.5, "#f0fdfa", "#0d9488"),
+        ("Tensor Preparation", "Bilinear to 224x224\nFloat32 scaling [0, 1]\nImageNet normalization", 10.5, "#f0fdfa", "#0d9488"),
     ]
 
     for title, desc, x, fc, ec in steps:

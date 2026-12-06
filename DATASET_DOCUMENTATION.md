@@ -47,10 +47,10 @@ Diagnoses in HAM10000 were verified across three strict clinical standards:
 In HAM10000, 7,470 lesions generated 10,015 images. Many patients had multiple follow-up or multi-angle photographs of the same physical lesion. A standard random split would place different photos of the same lesion into both the training and test sets. The model would memorize patient-specific skin features rather than learning disease morphology, resulting in artificial, fraudulent benchmark scores.
 
 ### Our Leakage Prevention Protocol:
-Splitting was strictly performed by grouping on **`lesion_id`**:
-- **Training Set (`data/processed/train_metadata.csv`):** 6,984 images (~70%)
-- **Validation Set (`data/processed/val_metadata.csv`):** 1,536 images (~15%)
-- **Test Set (`data/processed/test_metadata.csv`):** 1,495 images (~15%)
+Splitting was strictly performed via `StratifiedGroupKFold` grouped on **`lesion_id`**:
+- **Training Set (`data/processed/train_metadata.csv`):** 6,678 images (4,980 unique lesions, 66.68%)
+- **Validation Set (`data/processed/val_metadata.csv`):** 1,323 images (995 unique lesions, 13.21%)
+- **Test Set (`data/processed/test_metadata.csv`):** 2,014 images (1,495 unique lesions, 20.11%)
 
 **Mathematical Verification:**
 $$\text{Lesion}(\text{Train}) \cap \text{Lesion}(\text{Val}) = \emptyset$$

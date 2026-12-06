@@ -28,7 +28,7 @@ TEST_METADATA_CSV = PROCESSED_DATA_DIR / "test_metadata.csv"
 # Models and checkpoints
 MODELS_DIR = BASE_DIR / "models"
 BEST_MODEL_CHECKPOINT = MODELS_DIR / "best_model.pth"
-EVALUATION_METRICS_JSON = MODELS_DIR / "evaluation_metrics.json"
+EVALUATION_METRICS_JSON = BASE_DIR / "reports" / "test_metrics.json"
 
 # ==============================================================================
 # 2. HAM10000 CLASS DEFINITIONS & MAPPINGS
@@ -187,15 +187,15 @@ NUM_CLASSES = 7
 NORMALIZE_MEAN = [0.485, 0.456, 0.406]
 NORMALIZE_STD = [0.229, 0.224, 0.225]
 
-# Default Training Hyperparameters
+# Default Training Hyperparameters (aligned with 25-epoch two-stage protocol)
 BATCH_SIZE = 32
-LEARNING_RATE = 1e-4
+LEARNING_RATE = 2e-4
 WEIGHT_DECAY = 1e-4
-NUM_EPOCHS = 15
+NUM_EPOCHS = 25
 PATIENCE = 5  # Early stopping patience
 RANDOM_SEED = 42
 
-# Train / Val / Test split ratios (partitioned by lesion_id)
-TRAIN_RATIO = 0.70
-VAL_RATIO = 0.15
-TEST_RATIO = 0.15
+# Target Train / Val / Test split ratios (StratifiedGroupKFold on lesion_id -> ~67 / 13 / 20)
+TRAIN_RATIO = 0.67
+VAL_RATIO = 0.13
+TEST_RATIO = 0.20

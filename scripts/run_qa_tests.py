@@ -293,7 +293,7 @@ def run_all_qa_tests() -> Tuple[List[Dict[str, Any]], Dict[str, Any], Dict[str, 
         _load_pytorch_model(checkpoint_path=missing_path)
     except FileNotFoundError as e:
         caught_missing = True
-        err_missing_msg = str(e)
+        err_missing_msg = str(e).replace(str(PROJECT_ROOT), "<PROJECT_ROOT>").replace("\\", "/")
     passed_12 = caught_missing and "not found" in err_missing_msg.lower()
     test_results.append({
         "id": "TC-12",
@@ -301,7 +301,7 @@ def run_all_qa_tests() -> Tuple[List[Dict[str, Any]], Dict[str, Any], Dict[str, 
         "test_case": "Missing Model Checkpoint Graceful Error",
         "input": "Targeting non_existent_checkpoint.pth",
         "expected": "Raises FileNotFoundError with clear instruction",
-        "actual": f"Caught expected exception: {err_missing_msg[:60]}...",
+        "actual": f"Caught expected exception: {err_missing_msg[:72]}...",
         "status": "PASS" if passed_12 else "FAIL",
         "latency_ms": round((time.perf_counter() - t0) * 1000, 2),
     })
@@ -475,7 +475,7 @@ def run_all_qa_tests() -> Tuple[List[Dict[str, Any]], Dict[str, Any], Dict[str, 
         "category": "Machine Learning",
         "test_case": "MobileNetV2 Layer & Parameter Count Integrity",
         "input": "model.parameters() inspection",
-        "expected": "Approximately 3.5 Million parameters",
+        "expected": "Approximately 2.55 Million parameters",
         "actual": f"Exact Parameter Count: {param_count:,}",
         "status": "PASS" if param_ok else "FAIL",
         "latency_ms": 0.0,
@@ -643,7 +643,7 @@ The PyTorch inference engine was validated against the following machine learnin
 1. **Output Dimension Invariance:** Exactly 7 logits and probabilities are returned for every forward pass (`akiec`, `bcc`, `bkl`, `df`, `mel`, `nv`, `vasc`).
 2. **Probability Axiom Conservation:** For every test image, $\\sum_{{c=1}}^7 P(c) = 1.000000$ within $10^{{-5}}$ numerical tolerance.
 3. **Deterministic Evaluation Mode:** The network operates with `model.eval()`, ensuring dropout and batch normalization layers operate in deterministic inference mode without stochastic variance across identical inputs.
-4. **Preprocessing Concurrency:** Images are preprocessed using identical normalization parameters (ImageNet $\\mu$ and $\\sigma$) and bicubic resizing to $224 \\times 224$ as used during training.
+4. **Preprocessing Concurrency:** Images are preprocessed using identical normalization parameters (ImageNet $\\mu$ and $\\sigma$) and bilinear resizing to $224 \\times 224$ as used during training.
 5. **No Invented Metrics:** Test metrics in the application are loaded directly from the sealed test partition evaluation (`test_metrics.json`, 81.88% overall accuracy, 0.9469 Macro ROC-AUC across N=2,014 test samples) without manipulation.
 
 ---
@@ -669,10 +669,10 @@ The PyTorch inference engine was validated against the following machine learnin
      git add .
      git commit -m "chore: release v1.0.0 for university demonstration"
      git branch -M main
-     git remote add origin https://github.com/<YOUR_GITHUB_USERNAME>/<REPOSITORY_NAME>.git
+     git remote add origin https://github.com/T-Urfan/DERMATOLOGY_ASSISTANT.git
      git push -u origin main
      ```
-   - *Note:* Ensure `.gitignore` does not exclude `models/best_model.pth`. The updated `.gitignore` whitelists `!models/best_model.pth`.
+   - *Note:* Ensure `.gitignore` does not exclude `models/best_model.pth`. The `.gitignore` whitelists `!models/best_model.pth`.
 
 2. **Streamlit Cloud Account Connection:**
    - Navigate to [share.streamlit.io](https://share.streamlit.io).
@@ -680,14 +680,14 @@ The PyTorch inference engine was validated against the following machine learnin
 
 3. **Deploy New App Configuration:**
    - Click **"Create app"** -> **"Deploy an app"**.
-   - **Repository:** `<YOUR_GITHUB_USERNAME>/<REPOSITORY_NAME>`
+   - **Repository:** `T-Urfan/DERMATOLOGY_ASSISTANT`
    - **Branch:** `main`
    - **Main file path:** `app.py`
    - **App URL:** Customize desired subdomain (e.g. `dermatology-assistant-ai2002.streamlit.app`).
 
 4. **Advanced Settings (Python Runtime):**
    - Click **Advanced settings**.
-   - Select **Python version:** `3.11` or `3.12`.
+   - Select **Python version:** `3.12`.
    - Streamlit Cloud will automatically detect and install dependencies from `requirements.txt`.
 
 5. **Deployment & Log Inspection:**
@@ -697,7 +697,7 @@ The PyTorch inference engine was validated against the following machine learnin
 
 6. **Live End-to-End Verification:**
    - Access the live URL.
-   - Upload `sample_lesion_1.jpg` and verify that the 7 probabilities and clinical referral card appear.
+   - Upload `data/samples/sample_mel_ISIC_0026531.jpg` and verify that the 7 probabilities, Grad-CAM overlay, and clinical referral card appear.
 
 ---
 

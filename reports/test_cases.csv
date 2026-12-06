@@ -1,25 +1,25 @@
 id,category,test_case,input,expected,actual,status,latency_ms
-TC-01,Functional,Valid JPG Image Upload & Prediction,RGB 300x300 JPEG (approx 25 KB),Validation SUCCESS; Inference outputs 7 probabilities,"Status: PASS, Top: nv",PASS,1122.26
-TC-02,Functional,Valid JPEG Image Upload & Prediction,RGB 300x300 JPEG extension,Validation SUCCESS; Inference outputs 7 probabilities,"Status: PASS, Pred: nv",PASS,33.09
-TC-03,Functional,Valid PNG Image Upload & Prediction,RGB 320x240 PNG image,Validation SUCCESS; Inference outputs 7 probabilities,"Status: PASS, Pred: nv",PASS,44.02
-TC-04,Functional,Empty File Handling (0 bytes),0-byte empty file payload,Validation REJECTS with informative 'empty file' error,Handled correctly: 'The uploaded file is empty (0 bytes).',PASS,0.03
-TC-05,Functional,Corrupted Image Payload Rejection,Truncated / invalid binary image stream,Validation REJECTS safely with decoding error,Handled correctly: 'Image decoding failed: File appears to be corrupted or invalid (Truncated File Read).',PASS,0.06
-TC-06,Functional,Unsupported Format (.pdf) Rejection,PDF document disguised as upload,Validation REJECTS with unsupported format message,"Handled correctly: 'Unsupported file format '.pdf'. Please upload a JPG, JPEG, or PNG image.'",PASS,0.01
-TC-07,Functional,Oversized Image File (>15MB Limit),16.0 MB simulated high-resolution file,Validation REJECTS exceeding 15MB limit,Handled correctly: 'File size (16.0 MB) exceeds maximum allowed limit of 15 MB.',PASS,4.26
-TC-08,Functional,Extremely Small Image (<64x64) Rejection,24x24 low-resolution icon,Validation REJECTS with dimension warning,Handled correctly: 'Image dimensions (24x24) are too small for diagnostic analysis. Minimum size is 64x64 pixels.',PASS,0.76
-TC-09,Functional,Standard 3-Channel RGB Processing,224x224 RGB PIL image,Inference succeeds with 7 probabilities,"Status: PASS, Top: Melanocytic Nevi (94.52%)",PASS,29.92
-TC-10,Functional,Grayscale Image ('L' mode) Auto-Conversion,1-channel grayscale 200x200 PIL image,Converts cleanly to 3-channel RGB; inference passes,"Status: PASS, Auto-converted and inferred: nv",PASS,28.89
-TC-11,Functional,RGBA Image (4 Channels) Alpha Compositing,4-channel RGBA transparent PNG image,Composites over white background and runs inference,"Status: PASS, Predicted: Melanocytic Nevi",PASS,34.02
-TC-12,Functional,Missing Model Checkpoint Graceful Error,Targeting non_existent_checkpoint.pth,Raises FileNotFoundError with clear instruction,Caught expected exception: Trained model checkpoint not found at: E:\Data of D drive\Se...,PASS,0.12
+TC-01,Functional,Valid JPG Image Upload & Prediction,RGB 300x300 JPEG (approx 25 KB),Validation SUCCESS; Inference outputs 7 probabilities,"Status: PASS, Top: nv",PASS,3062.65
+TC-02,Functional,Valid JPEG Image Upload & Prediction,RGB 300x300 JPEG extension,Validation SUCCESS; Inference outputs 7 probabilities,"Status: PASS, Pred: nv",PASS,82.03
+TC-03,Functional,Valid PNG Image Upload & Prediction,RGB 320x240 PNG image,Validation SUCCESS; Inference outputs 7 probabilities,"Status: PASS, Pred: nv",PASS,103.4
+TC-04,Functional,Empty File Handling (0 bytes),0-byte empty file payload,Validation REJECTS with informative 'empty file' error,Handled correctly: 'The uploaded file is empty (0 bytes).',PASS,0.07
+TC-05,Functional,Corrupted Image Payload Rejection,Truncated / invalid binary image stream,Validation REJECTS safely with decoding error,Handled correctly: 'Image decoding failed: File appears to be corrupted or invalid (Truncated File Read).',PASS,0.15
+TC-06,Functional,Unsupported Format (.pdf) Rejection,PDF document disguised as upload,Validation REJECTS with unsupported format message,"Handled correctly: 'Unsupported file format '.pdf'. Please upload a JPG, JPEG, or PNG image.'",PASS,0.03
+TC-07,Functional,Oversized Image File (>15MB Limit),16.0 MB simulated high-resolution file,Validation REJECTS exceeding 15MB limit,Handled correctly: 'File size (16.0 MB) exceeds maximum allowed limit of 15 MB.',PASS,6.12
+TC-08,Functional,Extremely Small Image (<64x64) Rejection,24x24 low-resolution icon,Validation REJECTS with dimension warning,Handled correctly: 'Image dimensions (24x24) are too small for diagnostic analysis. Minimum size is 64x64 pixels.',PASS,1.45
+TC-09,Functional,Standard 3-Channel RGB Processing,224x224 RGB PIL image,Inference succeeds with 7 probabilities,"Status: PASS, Top: Melanocytic Nevi (93.8%)",PASS,77.97
+TC-10,Functional,Grayscale Image ('L' mode) Auto-Conversion,1-channel grayscale 200x200 PIL image,Converts cleanly to 3-channel RGB; inference passes,"Status: PASS, Auto-converted and inferred: nv",PASS,71.03
+TC-11,Functional,RGBA Image (4 Channels) Alpha Compositing,4-channel RGBA transparent PNG image,Composites over white background and runs inference,"Status: PASS, Predicted: Melanocytic Nevi",PASS,75.87
+TC-12,Functional,Missing Model Checkpoint Graceful Error,Targeting non_existent_checkpoint.pth,Raises FileNotFoundError with clear instruction,Caught expected exception: Trained model checkpoint not found at: <PROJECT_ROOT>/models/non_existen...,PASS,0.26
 TC-13,Functional,Invalid Model State Dict / Architecture Mismatch,PyTorch file with invalid weight keys,Raises descriptive model loading error,"Caught error gracefully: Error(s) in loading state_dict for SkinLesionMobileNetV2:
-	M...",PASS,86.74
-TC-14,Functional,Model Initialization & Eval Mode Verification,models/best_model.pth,Loads successfully into CPU/CUDA with training=False,"Loaded on device=cpu, model.training=False",PASS,0.62
-TC-15,Functional,Repeated Predictions Idempotency & Stability,10 consecutive forward passes of same input,100% deterministic identical outputs; stable latency,"Deterministic: True, Avg Latency: 30.1ms",PASS,303.31
+	M...",PASS,231.05
+TC-14,Functional,Model Initialization & Eval Mode Verification,models/best_model.pth,Loads successfully into CPU/CUDA with training=False,"Loaded on device=cpu, model.training=False",PASS,1.03
+TC-15,Functional,Repeated Predictions Idempotency & Stability,10 consecutive forward passes of same input,100% deterministic identical outputs; stable latency,"Deterministic: True, Avg Latency: 62.7ms",PASS,630.51
 ML-01,Machine Learning,Exactly 7 Output Diagnostic Classes,Forward pass tensor shape,Exactly 7 probabilities returned,"Count = 7 (['akiec', 'bcc', 'bkl', 'df', 'mel', 'nv', 'vasc'])",PASS,0.0
 ML-02,Machine Learning,Class Code Vocabulary Alignment,Output label keys,"All 7 codes present: ['akiec', 'bcc', 'bkl', 'df', 'mel', 'nv', 'vasc']",Matched standard 7 classes: True,PASS,0.0
-ML-03,Machine Learning,Softmax Probability Bounding,Softmax probability values,0.0 <= p_c <= 1.0 for all c in classes,"Min: 0.0033, Max: 0.9456",PASS,0.0
-ML-04,Machine Learning,Probability Axiom Conservation (Sum = 1),Sum of all 7 softmax probabilities,Sum(P) == 1.0 (within 1e-4 precision),Sum = 1.000000 (diff = 2.35e-08),PASS,0.0
+ML-03,Machine Learning,Softmax Probability Bounding,Softmax probability values,0.0 <= p_c <= 1.0 for all c in classes,"Min: 0.0020, Max: 0.9506",PASS,0.0
+ML-04,Machine Learning,Probability Axiom Conservation (Sum = 1),Sum of all 7 softmax probabilities,Sum(P) == 1.0 (within 1e-4 precision),Sum = 1.000000 (diff = 7.43e-08),PASS,0.0
 ML-05,Machine Learning,Deterministic Reproducibility (eval mode),Identical image passed across independent calls,Raw logits and probabilities match to bit precision,Logits exactly identical: True,PASS,0.0
 ML-06,Machine Learning,Inference Preprocessing Dimensions & Normalization,preprocess_numpy output array,"Shape (3, 224, 224) with ImageNet mean/std","Shape: (3, 224, 224), Dtype: float32",PASS,0.0
-ML-07,Machine Learning,MobileNetV2 Layer & Parameter Count Integrity,model.parameters() inspection,Approximately 3.5 Million parameters,"Exact Parameter Count: 2,554,119",PASS,0.0
+ML-07,Machine Learning,MobileNetV2 Layer & Parameter Count Integrity,model.parameters() inspection,Approximately 2.55 Million parameters,"Exact Parameter Count: 2,554,119",PASS,0.0
 ML-08,Machine Learning,Saved Evaluation Report Consistency,reports/test_metrics.json & classification_report.csv,JSON and CSV match consistently on real evaluation metrics,"Saved Accuracy = 81.88%, Balanced Acc = 65.56%, Macro F1 = 64.55%",PASS,0.0
