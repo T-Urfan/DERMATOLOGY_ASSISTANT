@@ -472,3 +472,9 @@ class TestCloudDeploymentReadiness:
             render_3d_dermoscope_cnn_model()
         assert len(captured) == 4
         assert all("<canvas" in h and "requestAnimationFrame" in h for h in captured)
+
+    def test_dark_mode_stylesheet_and_toggle_helpers(self):
+        dark_css = PROJECT_ROOT / "assets" / "dark_theme.css"
+        assert dark_css.exists() and dark_css.stat().st_size > 1000
+        css_txt = dark_css.read_text(encoding="utf-8")
+        assert ".risk-card-high" in css_txt and "[data-testid=\"stSelectbox\"]" in css_txt and "[data-testid=\"stToast\"]" in css_txt

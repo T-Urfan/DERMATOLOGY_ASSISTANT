@@ -20,6 +20,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.ui_components import (
     load_custom_css,
+    is_dark_mode,
     render_top_navbar,
     render_sidebar,
     render_header,
@@ -169,37 +170,43 @@ tab_interactive, tab_table, tab_cm, tab_history = st.tabs([
 ])
 
 with tab_interactive:
+    dark = is_dark_mode()
+    p_bg = "#0c1b2f" if dark else "#ffffff"
+    p_grid = "rgba(148, 163, 184, 0.16)" if dark else "#eef2f7"
+    p_txt = "#f1f5f9" if dark else "#0f2942"
+    p_tick = "#cbd5e1" if dark else "#334155"
+
     per_cls_rows = class_df[~class_df["class_code"].isin(["MACRO_AVG", "WEIGHTED_AVG"])].copy()
     fig_cls = go.Figure()
     codes_up = [str(c).upper() for c in per_cls_rows["class_code"]]
-    fig_cls.add_trace(go.Bar(name="Precision (%)", x=codes_up, y=per_cls_rows["precision"] * 100, marker_color="#0284c7"))
-    fig_cls.add_trace(go.Bar(name="Recall / Sensitivity (%)", x=codes_up, y=per_cls_rows["recall_sensitivity"] * 100, marker_color="#0d9488"))
-    fig_cls.add_trace(go.Bar(name="F1-Score (%)", x=codes_up, y=per_cls_rows["f1_score"] * 100, marker_color="#0f2942"))
+    fig_cls.add_trace(go.Bar(name="Precision (%)", x=codes_up, y=per_cls_rows["precision"] * 100, marker_color="#38bdf8" if dark else "#0284c7"))
+    fig_cls.add_trace(go.Bar(name="Recall / Sensitivity (%)", x=codes_up, y=per_cls_rows["recall_sensitivity"] * 100, marker_color="#14b8a6" if dark else "#0d9488"))
+    fig_cls.add_trace(go.Bar(name="F1-Score (%)", x=codes_up, y=per_cls_rows["f1_score"] * 100, marker_color="#a78bfa" if dark else "#0f2942"))
     fig_cls.update_layout(
         barmode="group",
-        title="<b>Per-Class Precision, Recall & F1-Score (Sealed Test Set)</b>",
-        yaxis=dict(title="Score (%)", range=[0, 105], gridcolor="#eef2f7"),
-        xaxis=dict(title="Diagnostic Class"),
-        plot_bgcolor="#ffffff",
-        paper_bgcolor="#ffffff",
+        title=dict(text="<b>Per-Class Precision, Recall & F1-Score (Sealed Test Set)</b>", font=dict(color=p_txt)),
+        yaxis=dict(title=dict(text="Score (%)", font=dict(color=p_tick)), range=[0, 105], gridcolor=p_grid, tickfont=dict(color=p_tick)),
+        xaxis=dict(title=dict(text="Diagnostic Class", font=dict(color=p_tick)), tickfont=dict(color=p_tick)),
+        plot_bgcolor=p_bg,
+        paper_bgcolor=p_bg,
         height=390,
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, font=dict(color=p_tick)),
     )
     st.plotly_chart(fig_cls, use_container_width=True)
 
     if history_df is not None:
         fig_hist = go.Figure()
-        fig_hist.add_trace(go.Scatter(x=history_df["epoch"], y=history_df["train_acc"] * 100, mode="lines+markers", name="Train Accuracy (%)", line=dict(color="#0284c7", width=2.5)))
-        fig_hist.add_trace(go.Scatter(x=history_df["epoch"], y=history_df["val_acc"] * 100, mode="lines+markers", name="Validation Accuracy (%)", line=dict(color="#0d9488", width=2.5)))
-        fig_hist.add_trace(go.Scatter(x=history_df["epoch"], y=history_df["val_macro_f1"] * 100, mode="lines+markers", name="Validation Macro F1 (%)", line=dict(color="#d97706", width=2, dash="dot")))
+        fig_hist.add_trace(go.Scatter(x=history_df["epoch"], y=history_df["train_acc"] * 100, mode="lines+markers", name="Train Accuracy (%)", line=dict(color="#38bdf8" if dark else "#0284c7", width=2.5)))
+        fig_hist.add_trace(go.Scatter(x=history_df["epoch"], y=history_df["val_acc"] * 100, mode="lines+markers", name="Validation Accuracy (%)", line=dict(color="#14b8a6" if dark else "#0d9488", width=2.5)))
+        fig_hist.add_trace(go.Scatter(x=history_df["epoch"], y=history_df["val_macro_f1"] * 100, mode="lines+markers", name="Validation Macro F1 (%)", line=dict(color="#fbbf24" if dark else "#d97706", width=2, dash="dot")))
         fig_hist.update_layout(
-            title="<b>Two-Stage Transfer Learning Convergence Across 25 Epochs</b>",
-            xaxis=dict(title="Epoch", gridcolor="#eef2f7"),
-            yaxis=dict(title="Score (%)", gridcolor="#eef2f7"),
-            plot_bgcolor="#ffffff",
-            paper_bgcolor="#ffffff",
+            title=dict(text="<b>Two-Stage Transfer Learning Convergence Across 25 Epochs</b>", font=dict(color=p_txt)),
+            xaxis=dict(title=dict(text="Epoch", font=dict(color=p_tick)), gridcolor=p_grid, tickfont=dict(color=p_tick)),
+            yaxis=dict(title=dict(text="Score (%)", font=dict(color=p_tick)), gridcolor=p_grid, tickfont=dict(color=p_tick)),
+            plot_bgcolor=p_bg,
+            paper_bgcolor=p_bg,
             height=360,
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, font=dict(color=p_tick)),
         )
         st.plotly_chart(fig_hist, use_container_width=True)
 

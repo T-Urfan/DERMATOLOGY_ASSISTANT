@@ -1,0 +1,449 @@
+/*
+ * DermAssist AI — Midnight Clinical Dark Mode Theme
+ * Loaded dynamically after assets/style.css when st.session_state["ui_theme"] == "dark".
+ */
+
+:root {
+    --clinical-bg: #050d1a;
+    --clinical-surface: #0b182b;
+    --clinical-subtle: #11233c;
+    --ink-900: #f1f5f9;
+    --ink-700: #cbd5e1;
+    --ink-500: #94a3b8;
+    --border-soft: rgba(94, 234, 212, 0.14);
+    --border-hover: rgba(45, 212, 191, 0.45);
+    --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.36);
+    --shadow-lift: 0 20px 40px -10px rgba(0, 0, 0, 0.55), 0 0 18px rgba(20, 184, 166, 0.16);
+}
+
+/* Deep Midnight Scientific Hex-Lattice Canvas */
+.stApp,
+[data-testid="stAppViewContainer"] {
+    background-color: #050d1a !important;
+    background-image:
+        radial-gradient(960px 460px at 88% -4%, rgba(20, 184, 166, 0.14), transparent 62%),
+        radial-gradient(780px 420px at 8% 18%, rgba(56, 189, 248, 0.10), transparent 60%),
+        radial-gradient(640px 400px at 50% 95%, rgba(13, 148, 136, 0.08), transparent 65%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%235eead4' stroke-opacity='0.055' stroke-width='1'%3E%3Cpath d='M32 4 L56 18 L56 46 L32 60 L8 46 L8 18 Z'/%3E%3Ccircle cx='32' cy='32' r='1.3' fill='%232dd4bf' fill-opacity='0.14' stroke='none'/%3E%3C/g%3E%3C/svg%3E") !important;
+    color: #f1f5f9 !important;
+}
+
+/* Headings & Base Typography */
+h1, h2, h3, h4, h5, h6,
+.section-head h3 {
+    color: #f8fafc !important;
+}
+
+p, li, label,
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li,
+[data-testid="stCaptionContainer"] {
+    color: #cbd5e1 !important;
+}
+
+strong, b {
+    color: #f8fafc !important;
+}
+
+a {
+    color: #5eead4 !important;
+}
+
+code {
+    background: rgba(20, 184, 166, 0.16) !important;
+    color: #99f6e4 !important;
+    border: 1px solid rgba(94, 234, 212, 0.24) !important;
+    border-radius: 5px;
+    padding: 0.08rem 0.35rem;
+}
+
+hr {
+    border-color: rgba(148, 163, 184, 0.16) !important;
+}
+
+/* Ensure high-contrast text inside all clinical & triage cards (including inline-styled headings/numbers) */
+.clinical-card,
+.clinical-card div,
+.clinical-card p,
+.clinical-card li,
+.risk-card-high div,
+.risk-card-high p,
+.risk-card-high li,
+.risk-card-medium div,
+.risk-card-medium p,
+.risk-card-medium li,
+.risk-card-routine div,
+.risk-card-routine p,
+.risk-card-routine li,
+.risk-card-uncertain div,
+.risk-card-uncertain p,
+.risk-card-uncertain li {
+    color: #e2e8f0 !important;
+}
+
+.clinical-card strong,
+.risk-card-high strong,
+.risk-card-medium strong,
+.risk-card-routine strong,
+.risk-card-uncertain strong,
+.risk-card-high span:not(.badge-tag),
+.risk-card-medium span:not(.badge-tag),
+.risk-card-routine span:not(.badge-tag),
+.risk-card-uncertain span:not(.badge-tag),
+.mono-metric,
+.clinical-card h4,
+.risk-card-high h4,
+.risk-card-medium h4,
+.risk-card-routine h4,
+.risk-card-uncertain h4 {
+    color: #ffffff !important;
+}
+
+/* Preserve explicit semantic accent colors for badges, status pills & risk titles */
+.risk-card-high .badge-high,
+.badge-high { background-color: rgba(220, 38, 38, 0.30) !important; color: #fecaca !important; }
+.risk-card-medium .badge-medium,
+.badge-medium { background-color: rgba(217, 119, 6, 0.30) !important; color: #fde68a !important; }
+.risk-card-routine .badge-routine,
+.badge-routine { background-color: rgba(2, 132, 199, 0.30) !important; color: #bae6fd !important; }
+.badge-uncertain { background-color: rgba(100, 116, 139, 0.36) !important; color: #f1f5f9 !important; }
+
+.stApp [style*="color:#0f2942"],
+.stApp [style*="color: #0f2942"],
+.stApp [style*="color:#1e293b"],
+.stApp [style*="color: #1e293b"] {
+    color: #f8fafc !important;
+}
+
+.stApp [style*="color:#334155"],
+.stApp [style*="color: #334155"],
+.stApp [style*="color:#475569"],
+.stApp [style*="color: #475569"] {
+    color: #cbd5e1 !important;
+}
+
+.stApp [style*="color:#64748b"],
+.stApp [style*="color: #64748b"] {
+    color: #94a3b8 !important;
+}
+
+.stApp [style*="color:#b91c1c"],
+.stApp [style*="color: #b91c1c"] {
+    color: #fca5a5 !important;
+}
+
+.stApp [style*="color:#0369a1"],
+.stApp [style*="color: #0369a1"] {
+    color: #7dd3fc !important;
+}
+
+.stApp [style*="color:#059669"],
+.stApp [style*="color: #059669"] {
+    color: #34d399 !important;
+}
+
+/* Top SaaS Navigation Bar */
+[data-testid="stLayoutWrapper"]:has(.top-nav-marker) {
+    background: #0a1729 !important;
+    border: 1px solid rgba(94, 234, 212, 0.20) !important;
+    box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.55) !important;
+}
+
+[data-testid="stPageLink-NavLink"] p {
+    color: #cbd5e1 !important;
+}
+
+[data-testid="stPageLink-NavLink"]:hover {
+    background-color: rgba(45, 212, 191, 0.12) !important;
+}
+
+[data-testid="stColumn"]:has(.nav-active-marker) [data-testid="stPageLink-NavLink"] {
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.28) 0%, rgba(6, 182, 212, 0.18) 100%) !important;
+    border: 1px solid rgba(94, 234, 212, 0.36) !important;
+}
+
+[data-testid="stColumn"]:has(.nav-active-marker) [data-testid="stPageLink-NavLink"] p {
+    color: #ffffff !important;
+}
+
+/* Sidebar */
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #071222 0%, #0a192e 100%) !important;
+    border-right: 1px solid rgba(94, 234, 212, 0.16) !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stSidebarNav"] a {
+    color: #cbd5e1 !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stSidebarNav"] a:hover {
+    background-color: rgba(20, 184, 166, 0.14) !important;
+    color: #ffffff !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] > div,
+[data-testid="stSidebar"] [data-testid="stAlert"],
+[data-testid="stSidebar"] [data-testid="stAlert"] > div {
+    background-color: #0f223a !important;
+    background: #0f223a !important;
+    border-color: rgba(94, 234, 212, 0.24) !important;
+    color: #e2e8f0 !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stAlert"] * {
+    color: #e2e8f0 !important;
+}
+
+/* Elevated Clinical Cards, KPI Boxes, Disclaimer, Score Bars & Category Cards */
+.clinical-card,
+.metric-box,
+.score-bar-container,
+.img-meta-bar,
+.disclaimer-banner,
+.category-mini-card {
+    background: #0c1b2f !important;
+    background-image: linear-gradient(180deg, #0e2038 0%, #0b182a 100%) !important;
+    border-color: rgba(94, 234, 212, 0.16) !important;
+    color: #e2e8f0 !important;
+    box-shadow: var(--shadow-card) !important;
+}
+
+.clinical-card[style*="background"],
+.category-mini-card[style*="background"] {
+    background: linear-gradient(145deg, #0f223b 0%, #0b182a 100%) !important;
+}
+
+.metric-box .metric-value,
+.score-row-name,
+.score-row-pct {
+    color: #f8fafc !important;
+}
+
+.metric-box .metric-label {
+    color: #94a3b8 !important;
+}
+
+.metric-box .metric-sub {
+    color: #5eead4 !important;
+}
+
+.score-track {
+    background-color: #172b45 !important;
+}
+
+.step-pill {
+    background-color: rgba(20, 184, 166, 0.16) !important;
+    color: #5eead4 !important;
+    border-color: rgba(94, 234, 212, 0.34) !important;
+}
+
+.section-icon {
+    background: linear-gradient(135deg, rgba(20, 184, 166, 0.22), rgba(56, 189, 248, 0.18)) !important;
+    border-color: rgba(94, 234, 212, 0.34) !important;
+    color: #5eead4 !important;
+}
+
+/* Risk & Triage Assessment Cards in Dark Mode */
+.risk-card-high {
+    background: linear-gradient(135deg, rgba(127, 29, 29, 0.38) 0%, rgba(69, 10, 10, 0.52) 100%) !important;
+    border-color: rgba(248, 113, 113, 0.42) !important;
+    border-left-color: #ef4444 !important;
+    color: #fee2e2 !important;
+}
+
+.risk-card-medium {
+    background: linear-gradient(135deg, rgba(146, 64, 14, 0.34) 0%, rgba(69, 26, 3, 0.48) 100%) !important;
+    border-color: rgba(251, 191, 36, 0.38) !important;
+    border-left-color: #f59e0b !important;
+    color: #fef3c7 !important;
+}
+
+.risk-card-routine {
+    background: linear-gradient(135deg, rgba(12, 74, 110, 0.38) 0%, rgba(8, 47, 73, 0.52) 100%) !important;
+    border-color: rgba(56, 189, 248, 0.36) !important;
+    border-left-color: #38bdf8 !important;
+    color: #e0f2fe !important;
+}
+
+.risk-card-uncertain {
+    background: linear-gradient(135deg, rgba(51, 65, 85, 0.42) 0%, rgba(15, 23, 42, 0.62) 100%) !important;
+    border-color: rgba(148, 163, 184, 0.42) !important;
+    border-left-color: #94a3b8 !important;
+    color: #e2e8f0 !important;
+}
+
+/* Animated Success / Error / Warning Feedback Banners */
+.anim-feedback-banner.is-error,
+.anim-feedback-banner.is-high-alert {
+    background: linear-gradient(135deg, rgba(127, 29, 29, 0.44) 0%, rgba(69, 10, 10, 0.58) 100%) !important;
+    border-color: rgba(248, 113, 113, 0.45) !important;
+    color: #fecaca !important;
+}
+
+.anim-feedback-banner.is-success {
+    background: linear-gradient(135deg, rgba(17, 94, 89, 0.42) 0%, rgba(12, 74, 110, 0.48) 100%) !important;
+    border-color: rgba(94, 234, 212, 0.42) !important;
+    color: #ccfbf1 !important;
+}
+
+.anim-feedback-banner.is-warning {
+    background: linear-gradient(135deg, rgba(146, 64, 14, 0.40) 0%, rgba(120, 53, 15, 0.52) 100%) !important;
+    border-color: rgba(251, 191, 36, 0.42) !important;
+    color: #fef3c7 !important;
+}
+
+/* Badges */
+.badge-high { background-color: rgba(220, 38, 38, 0.28) !important; color: #fca5a5 !important; }
+.badge-medium { background-color: rgba(217, 119, 6, 0.28) !important; color: #fcd34d !important; }
+.badge-routine { background-color: rgba(2, 132, 199, 0.28) !important; color: #7dd3fc !important; }
+.badge-uncertain { background-color: rgba(100, 116, 139, 0.34) !important; color: #e2e8f0 !important; }
+
+/* Native Streamlit Controls: Tabs, Radio, Selectbox, Uploader, Expander, Buttons */
+.stTabs [data-baseweb="tab-list"] {
+    background-color: #0b192c !important;
+    border: 1px solid rgba(94, 234, 212, 0.14);
+}
+
+.stTabs [data-baseweb="tab"] {
+    color: #94a3b8 !important;
+}
+
+.stTabs [aria-selected="true"] {
+    background-color: #142c4a !important;
+    color: #ffffff !important;
+}
+
+[data-testid="stFileUploader"] section,
+[data-testid="stFileUploaderDropzone"] {
+    background: linear-gradient(135deg, #0b192c 0%, #10243d 100%) !important;
+    border-color: rgba(94, 234, 212, 0.36) !important;
+    color: #f1f5f9 !important;
+}
+
+[data-testid="stFileUploader"] section:hover,
+[data-testid="stFileUploaderDropzone"]:hover {
+    background: linear-gradient(135deg, #0f253d 0%, #12344c 100%) !important;
+    border-color: #2dd4bf !important;
+}
+
+[data-testid="stFileUploaderDropzone"] *,
+[data-testid="stFileUploaderDropzoneInstructions"] *,
+[data-testid="stFileUploader"] small,
+[data-testid="stFileUploader"] span {
+    color: #e2e8f0 !important;
+}
+
+[data-testid="stFileUploaderDropzone"] button {
+    background-color: #163254 !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(94, 234, 212, 0.42) !important;
+}
+
+[data-testid="stFileUploaderDropzone"] button:hover {
+    background-color: #1d446f !important;
+    border-color: #2dd4bf !important;
+}
+
+[data-testid="stExpander"] {
+    background-color: #0b182b !important;
+    border: 1px solid rgba(94, 234, 212, 0.16) !important;
+    border-radius: 12px !important;
+}
+
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary p {
+    color: #f1f5f9 !important;
+}
+
+/* Radio, Selectbox & Dropdown Popover Menus */
+[data-testid="stSelectbox"] [data-baseweb="select"],
+[data-testid="stSelectbox"] [data-baseweb="select"] > div,
+[data-testid="stSelectbox"] [data-baseweb="select"] div,
+[data-baseweb="select"] > div {
+    background-color: #0d1f36 !important;
+    border-color: rgba(94, 234, 212, 0.32) !important;
+    color: #f8fafc !important;
+}
+
+.stTabs button[aria-label*="scroll"],
+.stTabs [data-baseweb="tab-list"] button {
+    background-color: transparent !important;
+    color: #cbd5e1 !important;
+}
+
+[data-testid="stSelectbox"] [data-baseweb="select"] *,
+[data-baseweb="select"] input,
+[data-baseweb="select"] span,
+[data-baseweb="select"] svg {
+    color: #f8fafc !important;
+    fill: #94a3b8 !important;
+}
+
+[data-baseweb="popover"],
+[data-baseweb="popover"] > div,
+[role="listbox"] {
+    background-color: #0b192c !important;
+    border: 1px solid rgba(94, 234, 212, 0.28) !important;
+    color: #f1f5f9 !important;
+}
+
+[role="option"] {
+    background-color: #0b192c !important;
+    color: #e2e8f0 !important;
+}
+
+[role="option"]:hover,
+[role="option"][aria-selected="true"] {
+    background-color: #163254 !important;
+    color: #ffffff !important;
+}
+
+div[role="radiogroup"] label p {
+    color: #e2e8f0 !important;
+}
+
+/* Tooltips & Toast Notifications */
+[data-testid="stToast"],
+[data-testid="stToast"] > div,
+[data-baseweb="tooltip"],
+[data-baseweb="tooltip"] > div {
+    background-color: #0f223a !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(94, 234, 212, 0.34) !important;
+}
+
+[data-testid="stToast"] *,
+[data-baseweb="tooltip"] * {
+    color: #f8fafc !important;
+}
+
+/* Secondary Buttons & Download Buttons */
+button[kind="secondary"],
+div[data-testid="stBaseButton-secondary"] > button,
+[data-testid="stDownloadButton"] > button {
+    background-color: #0f223a !important;
+    color: #f1f5f9 !important;
+    border: 1px solid rgba(94, 234, 212, 0.28) !important;
+}
+
+button[kind="secondary"]:hover,
+div[data-testid="stBaseButton-secondary"] > button:hover,
+[data-testid="stDownloadButton"] > button:hover {
+    background-color: #163254 !important;
+    border-color: #2dd4bf !important;
+    color: #ffffff !important;
+}
+
+/* Streamlit Alert / Info / Warning / Success Boxes */
+[data-testid="stAlert"] {
+    background-color: #0f223a !important;
+    color: #e2e8f0 !important;
+    border: 1px solid rgba(94, 234, 212, 0.22) !important;
+}
+
+/* Header Toolbar Icon Contrast */
+[data-testid="stHeader"] button,
+[data-testid="stHeader"] svg {
+    color: #cbd5e1 !important;
+    fill: #cbd5e1 !important;
+}

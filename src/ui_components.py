@@ -45,17 +45,36 @@ SVG_ICONS = {
 }
 
 
+def is_dark_mode() -> bool:
+    """Return True when the user has enabled Midnight Clinical Dark Mode."""
+    if "ui_theme" not in st.session_state:
+        st.session_state["ui_theme"] = "light"
+    return st.session_state["ui_theme"] == "dark"
+
+
+def _toggle_theme():
+    """Flip between light and dark theme in Streamlit session state."""
+    st.session_state["ui_theme"] = "light" if is_dark_mode() else "dark"
+
+
 def load_custom_css():
     """
-    Inject custom CSS styling from assets/style.css, render the page-navigation
-    progress sweep bar, and initialize the lightweight scroll-reveal & reading-progress
-    motion engine across the page.
+    Inject custom CSS styling from assets/style.css (plus assets/dark_theme.css
+    when dark mode is active), render the page-navigation progress sweep bar,
+    and initialize the lightweight scroll-reveal & reading-progress motion engine.
     """
+    css_chunks = []
     css_path = PROJECT_ROOT / "assets" / "style.css"
     if css_path.exists():
-        css_text = css_path.read_text(encoding="utf-8")
+        css_chunks.append(css_path.read_text(encoding="utf-8"))
+    if is_dark_mode():
+        dark_path = PROJECT_ROOT / "assets" / "dark_theme.css"
+        if dark_path.exists():
+            css_chunks.append(dark_path.read_text(encoding="utf-8"))
+    if css_chunks:
+        combined_css = "\n".join(css_chunks)
         st.markdown(
-            f"<style>{css_text}</style><div class='page-route-bar'></div>",
+            f"<style>{combined_css}</style><div class='page-route-bar'></div>",
             unsafe_allow_html=True,
         )
     inject_scroll_motion_engine()
@@ -270,21 +289,23 @@ def render_section_heading(title: str, icon_key: str = "activity"):
 
 
 def render_top_navbar(active_page: str = "home"):
-    """Render commercial SaaS top navigation bar with SVG logo, active route pill & CTA."""
+    """Render commercial SaaS top navigation bar with SVG logo, active route pill, dark-mode toggle & CTA."""
     logo_svg = (
         '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" '
         'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
         '<circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M7 12h10"/></svg>'
     )
+    dark = is_dark_mode()
+    brand_color = "#f8fafc" if dark else "#0f2942"
     with st.container():
         st.markdown('<div class="top-nav-marker" style="display:none;"></div>', unsafe_allow_html=True)
-        nav_cols = st.columns([1.85, 0.92, 1.08, 1.05, 1.05, 0.85, 1.25], gap="small")
+        nav_cols = st.columns([1.75, 0.88, 1.04, 1.0, 1.0, 0.80, 0.82, 1.22], gap="small")
 
         with nav_cols[0]:
             st.markdown(
                 f'<div style="display:flex; align-items:center; gap:0.55rem; padding:0.26rem 0.15rem;">'
                 f'<span style="display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:9px; background:linear-gradient(135deg,#0f2942,#0d9488); box-shadow:0 4px 10px rgba(13,148,136,0.28);">{logo_svg}</span>'
-                f'<span style="font-family:\'Plus Jakarta Sans\',sans-serif; font-weight:800; font-size:0.98rem; color:#0f2942; white-space:nowrap;">DermAssist <span style="color:#0d9488;">AI</span></span>'
+                f'<span style="font-family:\'Plus Jakarta Sans\',sans-serif; font-weight:800; font-size:0.98rem; color:{brand_color}; white-space:nowrap;">DermAssist <span style="color:#14b8a6;">AI</span></span>'
                 f'</div>',
                 unsafe_allow_html=True,
             )
@@ -303,12 +324,23 @@ def render_top_navbar(active_page: str = "home"):
                 st.page_link(page_path, label=label, use_container_width=True)
 
         with nav_cols[6]:
+            theme_lbl = "☀️ Light" if dark else "🌙 Dark"
+            st.button(
+                theme_lbl,
+                key=f"nav_theme_toggle_{active_page}",
+                type="secondary",
+                use_container_width=True,
+                on_click=_toggle_theme,
+                help="Switch between Light and Midnight Dark Mode",
+            )
+
+        with nav_cols[7]:
             if active_page != "analysis":
                 if st.button("Start Analysis →", key=f"nav_cta_{active_page}", type="primary", use_container_width=True):
                     st.switch_page("pages/1_🔬_Lesion_Analysis.py")
             else:
                 st.markdown(
-                    '<div style="text-align:right; padding:0.42rem 0.2rem; font-family:\'JetBrains Mono\',monospace; font-size:0.72rem; color:#0d9488; font-weight:700;">● LIVE ENGINE</div>',
+                    '<div style="text-align:right; padding:0.42rem 0.2rem; font-family:\'JetBrains Mono\',monospace; font-size:0.72rem; color:#14b8a6; font-weight:700;">● LIVE ENGINE</div>',
                     unsafe_allow_html=True,
                 )
 
@@ -335,6 +367,14 @@ def render_sidebar():
         )
 
         st.markdown("---")
+        sidebar_theme_lbl = "☀️ Switch to Light Mode" if is_dark_mode() else "🌙 Switch to Dark Mode"
+        st.button(
+            sidebar_theme_lbl,
+            key="sidebar_theme_toggle",
+            type="secondary",
+            use_container_width=True,
+            on_click=_toggle_theme,
+        )
         if BEST_MODEL_CHECKPOINT.exists():
             st.success(f"MobileNetV2 Active\n\n`{acc_badge}`")
         else:
@@ -664,23 +704,28 @@ def render_confidence_gauge(
         stroke_color = "#0284c7"
         status_note = "Standard Follow-Up Tier"
 
+    dark = is_dark_mode()
+    track_col = "#172b45" if dark else "#e2e8f0"
+    pct_col = "#f8fafc" if dark else "#0f2942"
+    sub_col = "#94a3b8" if dark else "#64748b"
+
     svg_html = (
         '<div class="clinical-card" style="text-align:center; padding: 1.25rem 1rem; margin-bottom: 0;">'
-        '<div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:#64748b; margin-bottom:0.6rem;">Model Confidence Gauge</div>'
+        f'<div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:{sub_col}; margin-bottom:0.6rem;">Model Confidence Gauge</div>'
         '<div style="position:relative; display:inline-block; width:124px; height:124px;">'
         '<svg width="124" height="124" viewBox="0 0 124 124">'
-        '<circle cx="62" cy="62" r="48" fill="none" stroke="#e2e8f0" stroke-width="10"/>'
+        f'<circle cx="62" cy="62" r="48" fill="none" stroke="{track_col}" stroke-width="10"/>'
         f'<circle cx="62" cy="62" r="48" fill="none" stroke="{stroke_color}" stroke-width="10" stroke-linecap="round" '
         f'stroke-dasharray="{circumference:.1f}" stroke-dashoffset="{dash_offset:.1f}" '
         'transform="rotate(-90 62 62)" style="animation: gaugeReveal 0.9s cubic-bezier(0.22,1,0.36,1) both;"/>'
         '</svg>'
         f'<div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">'
-        f'<div style="font-family:\'Plus Jakarta Sans\',sans-serif; font-size:1.38rem; font-weight:800; color:#0f2942;">{pct:.1f}%</div>'
+        f'<div style="font-family:\'Plus Jakarta Sans\',sans-serif; font-size:1.38rem; font-weight:800; color:{pct_col};">{pct:.1f}%</div>'
         f'<div style="font-family:\'JetBrains Mono\',monospace; font-size:0.74rem; font-weight:700; color:{stroke_color};">{predicted_label}</div>'
         '</div>'
         '</div>'
         f'<div style="font-size:0.77rem; font-weight:600; color:{stroke_color}; margin-top:0.45rem;">{status_note}</div>'
-        '<div style="font-size:0.72rem; color:#64748b; margin-top:0.15rem;">Not a clinical probability</div>'
+        f'<div style="font-size:0.72rem; color:{sub_col}; margin-top:0.15rem;">Not a clinical probability</div>'
         '</div>'
     )
     st.markdown(svg_html, unsafe_allow_html=True)
@@ -731,8 +776,15 @@ def render_probability_chart(breakdown: List[Dict[str, Any]]):
     categories = [f"{item['code']}  ({item['medical_name'][:22]})" for item in sorted_items]
     percentages = [item["percentage"] for item in sorted_items]
 
+    dark = is_dark_mode()
+    txt_col = "#f1f5f9" if dark else "#0f2942"
+    tick_col = "#cbd5e1" if dark else "#1e293b"
+    grid_col = "rgba(148, 163, 184, 0.16)" if dark else "#eef2f7"
+    bg_col = "#0c1b2f" if dark else "#ffffff"
+    vline_txt_col = "#fca5a5" if dark else "#b91c1c"
+
     bar_colors = [
-        "#ef4444" if item["is_high_priority"] else "#0284c7"
+        "#ef4444" if item["is_high_priority"] else ("#14b8a6" if dark else "#0284c7")
         for item in sorted_items
     ]
 
@@ -743,12 +795,12 @@ def render_probability_chart(breakdown: List[Dict[str, Any]]):
             orientation="h",
             marker=dict(
                 color=bar_colors,
-                line=dict(color="rgba(15, 41, 66, 0.2)", width=1),
-                opacity=0.9,
+                line=dict(color="rgba(255, 255, 255, 0.15)" if dark else "rgba(15, 41, 66, 0.2)", width=1),
+                opacity=0.92,
             ),
             text=[f" {p:.1f}%" for p in percentages],
             textposition="outside",
-            textfont=dict(size=11, color="#0f2942", family="JetBrains Mono, monospace"),
+            textfont=dict(size=11, color=txt_col, family="JetBrains Mono, monospace"),
             hovertemplate="<b>%{y}</b><br>Model Confidence: <b>%{x:.2f}%</b><extra></extra>",
         )
     )
@@ -760,31 +812,32 @@ def render_probability_chart(breakdown: List[Dict[str, Any]]):
         x=30,
         line_width=1.5,
         line_dash="dot",
-        line_color="#dc2626",
+        line_color="#f87171" if dark else "#dc2626",
         annotation_text="30% MEL Triage Cue",
         annotation_position="top right",
-        annotation_font=dict(size=10, color="#b91c1c"),
+        annotation_font=dict(size=10, color=vline_txt_col),
     )
 
     fig.update_layout(
         title=dict(
             text="<b>Interactive Model Confidence Breakdown</b>",
-            font=dict(size=14, color="#0f2942", family="Plus Jakarta Sans, sans-serif"),
+            font=dict(size=14, color=txt_col, family="Plus Jakarta Sans, sans-serif"),
             x=0.0,
         ),
         xaxis=dict(
-            title="Model Softmax Confidence (%)",
+            title=dict(text="Model Softmax Confidence (%)", font=dict(color=tick_col)),
             range=[0, x_upper],
             showgrid=True,
-            gridcolor="#eef2f7",
+            gridcolor=grid_col,
+            tickfont=dict(color=tick_col),
             zeroline=False,
         ),
         yaxis=dict(
             showgrid=False,
-            tickfont=dict(size=11, color="#1e293b", family="Inter, sans-serif"),
+            tickfont=dict(size=11, color=tick_col, family="Inter, sans-serif"),
         ),
-        plot_bgcolor="#ffffff",
-        paper_bgcolor="#ffffff",
+        plot_bgcolor=bg_col,
+        paper_bgcolor=bg_col,
         margin=dict(l=10, r=25, t=46, b=36),
         height=340,
     )
