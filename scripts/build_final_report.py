@@ -91,7 +91,7 @@ def get_report_sections():
             "guaranteeing 0% cross-partition leakage. On the untouched test partition, the model achieves 81.88% overall accuracy and "
             "0.9469 Macro One-vs-Rest ROC-AUC. A multi-page Streamlit web application was built with strict image quality gates, "
             f"real-time CPU inference ({QA_MEAN_MS} ms mean latency), Grad-CAM spatial attention overlays, and transparent clinical referral triage. "
-            "All 23 automated QA checks and 27 unit tests pass with 100% pass rate.",
+            "All 23 automated QA checks and 77 pytest unit/edge-case tests pass with 100% pass rate.",
             [],
         ),
         (
@@ -131,7 +131,7 @@ def get_report_sections():
             "3. Conduct mathematically rigorous multi-class evaluation on the untouched test partition, computing balanced accuracy, macro F1, and one-vs-rest ROC-AUC.\n"
             "4. Develop an interactive, multi-page Streamlit web application providing image QA, real-time inference, Grad-CAM overlays, and interactive Plotly distributions.\n"
             "5. Formulate a transparent clinical referral protocol categorizing MEL, BCC, and AKIEC as High-Priority Referrals (with P(MEL) >= 0.30 and combined >= 0.40 safety overrides) and flagging uncertain predictions.\n"
-            "6. Establish an automated QA and unit test suite verifying 27 unit tests and 23 QA checks with 100% pass rates.",
+            "6. Establish an automated QA and unit test suite verifying 77 pytest tests and 23 QA checks with 100% pass rates.",
             [],
         ),
         (
@@ -313,9 +313,9 @@ def get_report_sections():
         ),
         (
             "28. Streamlit Application",
-            "A 5-page clinical decision-support web application was engineered in Streamlit (app.py + 4 pages): "
-            "(1) Overview Dashboard with 3D neural sphere & sealed benchmark dock, (2) Skin Lesion Analysis supporting JPG/JPEG/PNG upload & 7 held-out HAM10000 test samples, "
-            "confidence gauge, animated score bars, Plotly chart, Grad-CAM visual attention tab, JSON screening summary export, and ABCDE education, "
+            "A 5-page clinical decision-support web application was engineered in Streamlit (app.py + 4 pages) with a persistent Light / Midnight Dark Mode toggle: "
+            "(1) Overview Dashboard featuring an interactive 3D Rotating Human Body Dermatological Atlas, 3D Skin Layers & Invasion Depth Simulator, 3D Polarized Dermoscope → MobileNetV2 pipeline, and sealed benchmark dock, "
+            "(2) Skin Lesion Analysis supporting JPG/JPEG/PNG upload & 7 held-out HAM10000 test samples, optical laser-scan loader, animated success/error banners, confidence gauge, score bars, Plotly chart, Grad-CAM visual attention tab, JSON screening summary export, and ABCDE education, "
             "(3) Model Architecture & Methodology, (4) Model Performance Analytics, and (5) About Project & Team. "
             "Model weights load once via @st.cache_resource protected by a shared MODEL_INFERENCE_LOCK for multi-user concurrency, and the live application is deployed "
             "on Streamlit Community Cloud at https://dermatologyassistant-dugtopykk4yhxjf53ukyay.streamlit.app/ "
@@ -335,16 +335,18 @@ def get_report_sections():
         ),
         (
             "30. Testing Methodology",
-            "Verification combined two automated suites: (1) 75 pytest unit, integration, and edge-case tests (tests/test_dataset.py, test_evaluate.py, test_ui_and_service.py, "
+            "Verification combined two automated suites plus external clinical validation: (1) 77 pytest unit, integration, and edge-case tests (tests/test_dataset.py, test_evaluate.py, test_ui_and_service.py, "
             "and test_edge_cases_and_robustness.py) validating zero lesion_id/image_id leakage, split ratios, evaluation mathematics, format-spoofing & pixel-bomb guards, "
             "EXIF auto-orientation, RGBA/LA/P white compositing, blank rejection, melanoma perturbation robustness, monotonic P(MEL) >= 0.30 triage overrides, "
-            "4-thread concurrent inference/Grad-CAM safety, and Linux/Cloud deployment integrity; and (2) 23 end-to-end QA checks (scripts/run_qa_tests.py).",
+            "4-thread concurrent inference/Grad-CAM safety, 3D model/dark-mode assets, and Linux/Cloud deployment integrity; (2) 23 end-to-end QA checks (scripts/run_qa_tests.py); "
+            "and (3) an independent 35-image external ISIC Archive validation (0% overlap with HAM10000).",
             [],
         ),
         (
             "31. Testing Results",
-            f"All 75 pytest unit/edge-case tests (100%) and all 23 QA test cases (100%) passed without errors, and end-to-end browser verification on the live "
-            f"Streamlit Community Cloud URL confirmed zero exceptions. Cold model loading measured {QA_COLD_S} seconds on CPU, mean CPU inference latency averaged {QA_MEAN_MS} ms/image "
+            f"All 77 pytest unit/edge-case tests (100%) and all 23 QA test cases (100%) passed without errors, and end-to-end browser verification on the live "
+            f"Streamlit Community Cloud URL confirmed zero exceptions. On the independent 35-image external ISIC test, High-Priority malignant triage recall reached 73.3% (11/15) "
+            f"with 100% benign specificity (20/20). Cold model loading measured {QA_COLD_S} seconds on CPU, mean CPU inference latency averaged {QA_MEAN_MS} ms/image "
             f"({QA_THROUGHPUT} predictions/second), and checkpoint footprint is {CKPT_SIZE_MB:.2f} MB (well under GitHub's 100 MB limit and Streamlit Cloud's 1 GB RAM budget).",
             [],
         ),
@@ -375,7 +377,7 @@ def get_report_sections():
             "35. Conclusion",
             "DermAssist AI demonstrates a complete, disciplined AI2002 software engineering lifecycle: from leak-free lesion_id dataset engineering "
             "on HAM10000 and two-stage MobileNetV2 transfer learning (81.88% test accuracy, 0.9469 Macro ROC-AUC) to explainable Grad-CAM inference, "
-            "safety-first monotonic clinical triage, 100% automated test verification (75 pytest + 23 QA), and live Streamlit Community Cloud deployment "
+            "safety-first monotonic clinical triage, 100% automated test verification (77 pytest + 23 QA), interactive 3D dermatology models & Dark Mode, and live Streamlit Community Cloud deployment "
             "(https://dermatologyassistant-dugtopykk4yhxjf53ukyay.streamlit.app/).",
             [],
         ),
@@ -390,7 +392,7 @@ def get_report_sections():
         ),
         (
             "37. Appendix",
-            "Appendix A: Automated Unit & Edge-Case Suite (tests/test_dataset.py, test_evaluate.py, test_ui_and_service.py, test_edge_cases_and_robustness.py — 75 tests)\n"
+            "Appendix A: Automated Unit & Edge-Case Suite (tests/test_dataset.py, test_evaluate.py, test_ui_and_service.py, test_edge_cases_and_robustness.py — 77 tests)\n"
             "Appendix B: QA Execution Log & Scorecard (reports/test_cases.csv, reports/testing_summary.md — 23 tests)\n"
             "Appendix C: Sealed Test Classification Report (reports/classification_report.csv, reports/test_metrics.json)\n"
             "Appendix D: Streamlit Web Config & Manifest (.streamlit/config.toml, requirements.txt)\n"

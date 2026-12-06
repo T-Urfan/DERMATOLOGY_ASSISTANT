@@ -160,7 +160,7 @@ with bento_left:
         'and variance verification) before deterministic 224×224 ImageNet tensor scaling.'
         '</p>'
         '<p style="font-size: 0.91rem; color: #475569; line-height: 1.62; margin-bottom: 0;">'
-        'MobileNetV2 depthwise-separable inverted residual blocks extract pigment network and vascular descriptors in ~29 ms on CPU, '
+        'MobileNetV2 depthwise-separable inverted residual blocks extract pigment network and vascular descriptors in ~55 ms on CPU, '
         'generating 7 calibrated softmax scores alongside Grad-CAM spatial attention maps.'
         '</p>'
         '</div>',

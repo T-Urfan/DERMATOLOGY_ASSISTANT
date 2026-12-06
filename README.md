@@ -5,7 +5,7 @@
 [![Category: Path A](https://img.shields.io/badge/Category-Path%20A%20Software%20AI-0d9488)](docs/Rubrics_SoftwareCategory.pdf)
 [![Model: MobileNetV2](https://img.shields.io/badge/Model-MobileNetV2%20Transfer%20Learning-orange)](MODEL_DOCUMENTATION.md)
 [![UI: Streamlit](https://img.shields.io/badge/Live%20Demo-Streamlit%20Community%20Cloud-FF4B4B)](https://dermatologyassistant-dugtopykk4yhxjf53ukyay.streamlit.app/)
-[![Tests: 75 Pytest + 23 QA](https://img.shields.io/badge/Tests-75%20Pytest%20%2B%2023%20QA%20Passed-brightgreen)](reports/testing_summary.md)
+[![Tests: 77 Pytest + 23 QA](https://img.shields.io/badge/Tests-77%20Pytest%20%2B%2023%20QA%20Passed-brightgreen)](reports/testing_summary.md)
 
 A deep-learning-powered clinical decision-support application developed for **AI2002: Artificial Intelligence (Semester Project – Fall 2026)** at the **National University of Computer and Emerging Sciences (FAST-NUCES), Islamabad Campus**.
 
@@ -33,12 +33,13 @@ Skin cancer, particularly malignant melanoma, is one of the most fatal yet curab
 7. **VASC:** Vascular Lesions (Benign)
 
 ### Key Capabilities:
-- **Real-Time PyTorch Inference:** `62.31 ms` mean CPU latency (`16.05 predictions/second`) via lightweight `9.98 MB` MobileNetV2 (`2,554,119` parameters).
+- **Real-Time PyTorch Inference:** `55.02 ms` mean CPU latency (`18.17 predictions/second`) via lightweight `9.98 MB` MobileNetV2 (`2,554,119` parameters).
+- **Interactive 3D Dermatology Studio & Midnight Dark Mode:** Zero-dependency 3D Rotating Human Body Atlas, 3D Skin Layers & Invasion Depth Simulator, 3D Polarized Dermoscope → MobileNetV2 pipeline, one-click Light/Dark mode toggle across all 5 pages, optical scan loader, and JSON screening summary export.
 - **Grad-CAM Visual Explainability:** Highlights spatial regions in `backbone.features[-1]` driving each model prediction.
 - **Transparent Referral Protocol:** Maps classifications into **High-Priority Referral** (`MEL`, `BCC`, `AKIEC`, plus `P(MEL) >= 0.30` and combined malignant `>= 0.40` safety overrides) vs. **Routine Care** (`NV`, `BKL`, `DF`, `VASC`), explicitly flagging low-confidence predictions (`< 35%` or margin `< 5%`) as uncertain.
 - **Strict Zero Data Leakage:** Grouped patient-level splitting on `lesion_id` (`StratifiedGroupKFold`: `6,678` train / `1,323` val / `2,014` test) ensures zero lesion overlap across partitions.
-- **Sealed Test Benchmark:** **81.88% test accuracy**, **65.56% balanced accuracy**, **64.55% Macro F1**, and **0.9469 Macro OvR ROC-AUC** (all 7 classes `> 0.90` AUC).
-- **Comprehensive Automated Testing:** **27/27 unit tests** (`pytest tests/`) and **23/23 automated QA checks** (`scripts/run_qa_tests.py`) passing at **100%**.
+- **Sealed Test Benchmark:** **81.88% test accuracy**, **65.56% balanced accuracy**, **64.55% Macro F1**, and **0.9469 Macro OvR ROC-AUC** (all 7 classes `> 0.90` AUC), plus external unseen ISIC validation (`73.3%` malignant recall, `100%` benign specificity on 35 non-HAM10000 images).
+- **Comprehensive Automated Testing:** **77/77 unit & edge-case tests** (`pytest tests/`) and **23/23 automated QA checks** (`scripts/run_qa_tests.py`) passing at **100%**.
 
 ---
 
@@ -89,7 +90,7 @@ DERMATOLOGY_ASSISTANT/
 │   └── figures/                                # EDA charts & live Streamlit UI screenshots
 ├── scripts/                                    # Training, evaluation, QA, diagrams, report & ZIP builders
 ├── src/                                        # Core ML, preprocessing, inference & UI modules
-├── tests/                                      # 27 automated pytest/unittest verification tests
+├── tests/                                      # 77 automated pytest unit, edge-case & deployment tests
 └── notebooks/                                  # EDA & Colab T4 GPU training notebooks
 ```
 

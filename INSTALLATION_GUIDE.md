@@ -85,7 +85,7 @@ To verify that the installation and model inference pipeline are operating with 
 # Run complete 23-case automated QA verification:
 python scripts/run_qa_tests.py
 
-# Or execute all 27 unit tests:
+# Or execute all 77 automated pytest unit & edge-case tests:
 python -m pytest tests/ -v
 ```
 

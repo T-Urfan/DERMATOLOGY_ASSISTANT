@@ -332,8 +332,8 @@ def create_presentation():
     pts20 = [
         "✓ Demonstrated complete end-to-end AI engineering lifecycle from raw data to live cloud web app.",
         "✓ Enforced strict zero data leakage by grouping partitions on patient lesion_id (6,678 / 1,323 / 2,014).",
-        "✓ Deployed live on Streamlit Community Cloud (~55 ms mean CPU inference latency & 9.98 MB checkpoint).",
-        "✓ Verified 100% pass rate across 75 pytest unit/edge-case tests & 23 automated QA test cases.",
+        "✓ Deployed live on Streamlit Cloud (~55 ms CPU latency, 9.98 MB model, 3D Dermatology Studio & Dark Mode).",
+        "✓ Verified 100% pass rate across 77 pytest unit/edge-case tests & 23 automated QA test cases.",
         "✓ Live App: https://dermatologyassistant-dugtopykk4yhxjf53ukyay.streamlit.app/",
         "✓ GitHub: https://github.com/T-Urfan/DERMATOLOGY_ASSISTANT"
     ]
