@@ -117,22 +117,28 @@ if metrics_data is not None:
     st.markdown("<div style='height: 1.25rem;'></div>", unsafe_allow_html=True)
 
 # ------------------------------------------------------------------------------
-# 3B. INTERACTIVE 3D DERMATOLOGY & NEURAL SIMULATION STUDIO
+# 3B. INTERACTIVE 3D DERMATOLOGY & NEURAL SIMULATION STUDIO (LAZY-MOUNTED)
 # ------------------------------------------------------------------------------
 render_section_heading("Interactive 3D Dermatology & Neural Studio", "aperture")
 st.caption(
-    "Drag any 3D model to orbit 360°, click lesion markers or pathology buttons to inspect anatomical sites, cutaneous invasion depth, and live MobileNetV2 tensor flow."
+    "Select a 3D model below (only the active canvas runs to keep scrolling silky smooth). Drag to orbit 360° and click markers or pathology pills."
 )
-tab_3d_skin, tab_3d_body, tab_3d_cnn = st.tabs([
-    "3D Skin Layers & Invasion Depth",
-    "3D Full-Body Dermatological Atlas",
-    "3D Dermoscope → MobileNetV2 Flow",
-])
-with tab_3d_skin:
+studio_choice = st.radio(
+    "Choose 3D interactive model:",
+    options=[
+        "3D Skin Layers & Invasion Depth",
+        "3D Full-Body Dermatological Atlas",
+        "3D Dermoscope → MobileNetV2 Flow",
+    ],
+    horizontal=True,
+    label_visibility="collapsed",
+    key="home_3d_studio_selector",
+)
+if studio_choice == "3D Skin Layers & Invasion Depth":
     render_3d_skin_layers_model(height=450)
-with tab_3d_body:
+elif studio_choice == "3D Full-Body Dermatological Atlas":
     render_3d_human_body_atlas(height=450, acc_str=acc_str, auc_str=auc_str, compact=False)
-with tab_3d_cnn:
+else:
     render_3d_dermoscope_cnn_model(height=395)
 
 st.markdown("<div style='height: 1.0rem;'></div>", unsafe_allow_html=True)

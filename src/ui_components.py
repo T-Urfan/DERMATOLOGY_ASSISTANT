@@ -84,11 +84,17 @@ def inject_scroll_motion_engine():
                 doc.body.appendChild(bar);
             }
             const scroller = doc.querySelector('[data-testid="stAppViewContainer"]') || doc.documentElement;
+            let barRaf = false;
             const updateBar = () => {
-                const top = scroller.scrollTop || win.scrollY || 0;
-                const max = Math.max(1, (scroller.scrollHeight || doc.documentElement.scrollHeight) - (scroller.clientHeight || win.innerHeight));
-                const pct = Math.min(100, Math.max(0, (top / max) * 100));
-                bar.style.width = pct.toFixed(1) + '%';
+                if (barRaf) return;
+                barRaf = true;
+                win.requestAnimationFrame(() => {
+                    barRaf = false;
+                    const top = scroller.scrollTop || win.scrollY || 0;
+                    const max = Math.max(1, (scroller.scrollHeight || doc.documentElement.scrollHeight) - (scroller.clientHeight || win.innerHeight));
+                    const pct = Math.min(100, Math.max(0, (top / max) * 100));
+                    bar.style.width = pct.toFixed(1) + '%';
+                });
             };
             if (!scroller.__daScrollBound) {
                 scroller.addEventListener('scroll', updateBar, { passive: true });
@@ -106,13 +112,13 @@ def inject_scroll_motion_engine():
                 entries.forEach((entry) => {
                     if (entry.isIntersecting) {
                         const el = entry.target;
-                        el.style.transitionDelay = Math.min(stagger * 55, 220) + 'ms';
+                        el.style.transitionDelay = Math.min(stagger * 45, 160) + 'ms';
                         stagger++;
                         el.classList.add('da-reveal-visible');
                         io.unobserve(el);
                     }
                 });
-            }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+            }, { threshold: 0.05, rootMargin: '0px 0px -18px 0px' });
 
             const wireElements = () => {
                 const vh = win.innerHeight || 800;
@@ -121,7 +127,6 @@ def inject_scroll_motion_engine():
                     el.dataset.daObserved = '1';
                     const rect = el.getBoundingClientRect();
                     if (rect.top < vh * 0.96) {
-                        // Already visible in initial viewport: reveal immediately
                         el.classList.add('da-reveal-visible');
                     } else {
                         el.classList.add('da-reveal');
@@ -131,11 +136,16 @@ def inject_scroll_motion_engine():
             };
             wireElements();
 
-            // Re-wire newly mounted Streamlit widgets on reruns/tab switches
+            // Debounced MutationObserver (avoids per-frame DOM queries during rapid updates)
             if (!doc.__daMutationObserver) {
+                let moTimer = null;
                 const mo = new MutationObserver(() => {
-                    wireElements();
-                    updateBar();
+                    if (moTimer) return;
+                    moTimer = win.setTimeout(() => {
+                        moTimer = null;
+                        wireElements();
+                        updateBar();
+                    }, 150);
                 });
                 mo.observe(doc.body, { childList: true, subtree: true });
                 doc.__daMutationObserver = mo;
