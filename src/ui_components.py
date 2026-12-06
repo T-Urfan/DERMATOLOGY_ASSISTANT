@@ -46,11 +46,205 @@ SVG_ICONS = {
 
 
 def load_custom_css():
-    """Inject custom CSS styling from assets/style.css."""
+    """
+    Inject custom CSS styling from assets/style.css, render the page-navigation
+    progress sweep bar, and initialize the lightweight scroll-reveal & reading-progress
+    motion engine across the page.
+    """
     css_path = PROJECT_ROOT / "assets" / "style.css"
     if css_path.exists():
         css_text = css_path.read_text(encoding="utf-8")
-        st.markdown(f"<style>{css_text}</style>", unsafe_allow_html=True)
+        st.markdown(
+            f"<style>{css_text}</style><div class='page-route-bar'></div>",
+            unsafe_allow_html=True,
+        )
+    inject_scroll_motion_engine()
+
+
+def inject_scroll_motion_engine():
+    """
+    Attach a lightweight, GPU-friendly IntersectionObserver scroll-reveal cascade
+    and a live top scroll-reading progress bar to the parent Streamlit document.
+    Respects prefers-reduced-motion and safely falls back if iframe access is restricted.
+    """
+    js_html = """
+    <script>
+    (function() {
+        try {
+            const doc = window.parent.document;
+            const win = window.parent;
+            if (!doc || !win) return;
+            const prefersReduced = win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // 1. Live Scroll Reading Progress Bar
+            let bar = doc.getElementById('dermassist-scroll-progress');
+            if (!bar) {
+                bar = doc.createElement('div');
+                bar.id = 'dermassist-scroll-progress';
+                doc.body.appendChild(bar);
+            }
+            const scroller = doc.querySelector('[data-testid="stAppViewContainer"]') || doc.documentElement;
+            const updateBar = () => {
+                const top = scroller.scrollTop || win.scrollY || 0;
+                const max = Math.max(1, (scroller.scrollHeight || doc.documentElement.scrollHeight) - (scroller.clientHeight || win.innerHeight));
+                const pct = Math.min(100, Math.max(0, (top / max) * 100));
+                bar.style.width = pct.toFixed(1) + '%';
+            };
+            if (!scroller.__daScrollBound) {
+                scroller.addEventListener('scroll', updateBar, { passive: true });
+                win.addEventListener('scroll', updateBar, { passive: true });
+                scroller.__daScrollBound = true;
+            }
+            updateBar();
+
+            if (prefersReduced) return;
+
+            // 2. Scroll-Down Reveal Cascade via IntersectionObserver
+            const SELECTOR = '.clinical-card, .metric-box, .section-head, .category-mini-card, .score-bar-container, .clinical-footer';
+            const io = new IntersectionObserver((entries) => {
+                let stagger = 0;
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        const el = entry.target;
+                        el.style.transitionDelay = Math.min(stagger * 55, 220) + 'ms';
+                        stagger++;
+                        el.classList.add('da-reveal-visible');
+                        io.unobserve(el);
+                    }
+                });
+            }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+
+            const wireElements = () => {
+                const vh = win.innerHeight || 800;
+                doc.querySelectorAll(SELECTOR).forEach((el) => {
+                    if (el.dataset.daObserved) return;
+                    el.dataset.daObserved = '1';
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top < vh * 0.96) {
+                        // Already visible in initial viewport: reveal immediately
+                        el.classList.add('da-reveal-visible');
+                    } else {
+                        el.classList.add('da-reveal');
+                        io.observe(el);
+                    }
+                });
+            };
+            wireElements();
+
+            // Re-wire newly mounted Streamlit widgets on reruns/tab switches
+            if (!doc.__daMutationObserver) {
+                const mo = new MutationObserver(() => {
+                    wireElements();
+                    updateBar();
+                });
+                mo.observe(doc.body, { childList: true, subtree: true });
+                doc.__daMutationObserver = mo;
+            }
+        } catch (e) {
+            // Safe no-op fallback: all elements remain naturally visible
+        }
+    })();
+    </script>
+    """
+    components.html(js_html, height=0, scrolling=False)
+
+
+def render_scanning_loader(
+    stage_text: str = "Extracting MobileNetV2 dermoscopic features...",
+    progress_pct: int = 65,
+    active_step: int = 2,
+) -> str:
+    """Return HTML for the animated dermoscopic optical laser-scan loader card."""
+    steps = [
+        "1. EXIF & RGB Check",
+        "2. 224×224 Tensor",
+        "3. MobileNetV2 Forward",
+        "4. Grad-CAM & Safety Triage",
+    ]
+    pills = "".join(
+        f'<span class="scan-pill {"done" if i <= active_step else ""}">{"✓ " if i < active_step else ""}{lbl}</span>'
+        for i, lbl in enumerate(steps)
+    )
+    return (
+        '<div class="scan-loader-card">'
+        '<div class="scan-reticle">'
+        '<div class="scan-ring-outer"></div>'
+        '<div class="scan-ring-inner"></div>'
+        '<div class="scan-core"><div class="scan-laser-line"></div></div>'
+        '</div>'
+        '<div class="scan-body">'
+        '<div class="scan-title">Dermoscopic Optical &amp; Neural Analysis Active</div>'
+        f'<div class="scan-sub">{stage_text}</div>'
+        '<div class="scan-progress-track">'
+        f'<div class="scan-progress-fill" style="width: {max(8, min(100, int(progress_pct)))}%;"></div>'
+        '</div>'
+        f'<div class="scan-steps">{pills}</div>'
+        '</div>'
+        '</div>'
+    )
+
+
+def render_error_animation(title: str, detail: str):
+    """Render an animated shake + self-drawing SVG X error feedback banner."""
+    html = (
+        '<div class="anim-feedback-banner is-error">'
+        '<div class="fb-icon-wrap" style="background:rgba(220,38,38,0.14); color:#dc2626;">'
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+        '<line class="fb-svg-draw" x1="18" y1="6" x2="6" y2="18"/>'
+        '<line class="fb-svg-draw" x1="6" y1="6" x2="18" y2="18"/>'
+        '</svg>'
+        '</div>'
+        '<div>'
+        f'<div class="fb-title">{title}</div>'
+        f'<div class="fb-detail">{detail}</div>'
+        '</div>'
+        '</div>'
+    )
+    st.markdown(html, unsafe_allow_html=True)
+
+
+def render_success_animation(title: str, detail: str, variant: str = "success"):
+    """
+    Render an animated spring pop-in + expanding ripple feedback banner.
+    variant: 'success' (teal check), 'high_alert' (crimson clinical beacon), or 'warning' (amber caution).
+    """
+    if variant == "high_alert":
+        css_cls = "is-high-alert"
+        bg_c, fg_c = "rgba(220,38,38,0.14)", "#dc2626"
+        icon_svg = (
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'
+            '<path class="fb-svg-draw" d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>'
+            '<line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
+            '</svg>'
+        )
+    elif variant == "warning":
+        css_cls = "is-warning"
+        bg_c, fg_c = "rgba(217,119,6,0.15)", "#d97706"
+        icon_svg = (
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'
+            '<circle class="fb-svg-draw" cx="12" cy="12" r="9"/>'
+            '<line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'
+            '</svg>'
+        )
+    else:
+        css_cls = "is-success"
+        bg_c, fg_c = "rgba(13,148,136,0.14)", "#0d9488"
+        icon_svg = (
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+            '<polyline class="fb-svg-draw" points="20 6 9 17 4 12"/>'
+            '</svg>'
+        )
+
+    html = (
+        f'<div class="anim-feedback-banner {css_cls}">'
+        f'<div class="fb-icon-wrap" style="background:{bg_c}; color:{fg_c};">{icon_svg}</div>'
+        '<div>'
+        f'<div class="fb-title">{title}</div>'
+        f'<div class="fb-detail">{detail}</div>'
+        '</div>'
+        '</div>'
+    )
+    st.markdown(html, unsafe_allow_html=True)
 
 
 def render_section_heading(title: str, icon_key: str = "activity"):
@@ -450,12 +644,12 @@ def render_confidence_gauge(
     pct = max(0.0, min(100.0, float(confidence_pct)))
     dash_offset = circumference * (1.0 - pct / 100.0)
 
-    if is_uncertain:
-        stroke_color = "#64748b"
-        status_note = "Uncertain Margin"
-    elif is_high_priority:
+    if is_high_priority:
         stroke_color = "#dc2626"
-        status_note = "Specialist Review Tier"
+        status_note = "Specialist Review Tier" + (" (Uncertain Margin)" if is_uncertain else "")
+    elif is_uncertain:
+        stroke_color = "#d97706"
+        status_note = "Uncertain Margin"
     else:
         stroke_color = "#0284c7"
         status_note = "Standard Follow-Up Tier"

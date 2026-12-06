@@ -457,3 +457,18 @@ class TestCloudDeploymentReadiness:
         for rel in deliverables:
             p = PROJECT_ROOT / rel
             assert p.exists() and p.stat().st_size > 0, f"Missing or empty deliverable: {rel}"
+
+    def test_interactive_3d_models_render_valid_html(self):
+        from src.interactive_3d_models import (
+            render_3d_human_body_atlas,
+            render_3d_skin_layers_model,
+            render_3d_dermoscope_cnn_model,
+        )
+        captured = []
+        with patch("src.interactive_3d_models.components.html", side_effect=lambda html, **kw: captured.append(html)):
+            render_3d_human_body_atlas(compact=True)
+            render_3d_human_body_atlas(compact=False)
+            render_3d_skin_layers_model()
+            render_3d_dermoscope_cnn_model()
+        assert len(captured) == 4
+        assert all("<canvas" in h and "requestAnimationFrame" in h for h in captured)

@@ -8,6 +8,7 @@ Authors: Abdullah Mohzar (24i3124), Sarim Saeed (24i3069), Taaha Urfan (24i3083)
 
 import json
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from PIL import Image
@@ -30,6 +31,9 @@ from src.ui_components import (
     render_animated_score_bars,
     render_probability_chart,
     render_referral_card,
+    render_scanning_loader,
+    render_error_animation,
+    render_success_animation,
     render_footer,
     generate_gradcam_overlay,
 )
@@ -116,7 +120,7 @@ with col_input:
             if file_uid != st.session_state.last_uploaded_file_id:
                 is_valid, err_msg, pil_img = validate_uploaded_file(uploaded_file)
                 if not is_valid:
-                    st.error(f"Validation Error: {err_msg}")
+                    render_error_animation("Image Validation Failed", err_msg)
                     st.session_state.active_image = None
                     st.session_state.analysis_result = None
                     st.session_state.gradcam_cache_key = None
@@ -129,6 +133,11 @@ with col_input:
                     st.session_state.gradcam_cache_key = None
                     st.session_state.gradcam_image = None
                     st.session_state.last_uploaded_file_id = file_uid
+                    render_success_animation(
+                        "Image Validated Successfully",
+                        f"{uploaded_file.name} passed format, EXIF orientation, resolution, and pixel variance checks.",
+                        variant="success",
+                    )
 
     with tab_sample:
         st.caption("Select a held-out HAM10000 test image (one per diagnostic class) to run genuine MobileNetV2 inference:")
@@ -203,21 +212,38 @@ with col_preview:
 st.markdown("---")
 
 # ------------------------------------------------------------------------------
-# 2. INFERENCE EXECUTION WITH SMOOTH PROGRESS STATUS
+# 2. INFERENCE EXECUTION WITH ANIMATED OPTICAL LASER-SCAN LOADER
 # ------------------------------------------------------------------------------
 if st.session_state.active_image is not None and "analyze_clicked" in locals() and analyze_clicked:
-    with st.status("Running MobileNetV2 Dermoscopic Pipeline...", expanded=False) as status:
-        st.write("Validating pixel channels and applying 224×224 ImageNet normalization...")
-        try:
-            st.write("Computing forward pass in deterministic evaluation mode...")
-            result = predict_lesion(st.session_state.active_image)
-            st.session_state.analysis_result = result
-            status.update(label="Analysis complete — 7-class model scores ready", state="complete", expanded=False)
-            st.toast("Model analysis completed!", icon="✅")
-        except Exception as e:
-            status.update(label="Processing failed", state="error", expanded=True)
-            st.error(f"Inference Error: Failed to process image ({str(e)}).")
-            st.session_state.analysis_result = None
+    scan_slot = st.empty()
+    try:
+        scan_slot.markdown(
+            render_scanning_loader("Verifying RGB color channels & EXIF orientation...", 28, active_step=0),
+            unsafe_allow_html=True,
+        )
+        time.sleep(0.18)
+        scan_slot.markdown(
+            render_scanning_loader("Scaling dermoscopic tensor to 224×224 & applying ImageNet normalization...", 56, active_step=1),
+            unsafe_allow_html=True,
+        )
+        time.sleep(0.18)
+        scan_slot.markdown(
+            render_scanning_loader("Executing deterministic MobileNetV2 forward pass & safety triage...", 84, active_step=2),
+            unsafe_allow_html=True,
+        )
+        result = predict_lesion(st.session_state.active_image)
+        scan_slot.markdown(
+            render_scanning_loader("7-class confidence scores & safety stratification ready!", 100, active_step=3),
+            unsafe_allow_html=True,
+        )
+        time.sleep(0.16)
+        scan_slot.empty()
+        st.session_state.analysis_result = result
+        st.toast("Model analysis completed!", icon="✅")
+    except Exception as e:
+        scan_slot.empty()
+        render_error_animation("Inference Pipeline Error", f"Failed to process image ({str(e)}).")
+        st.session_state.analysis_result = None
 
 # ------------------------------------------------------------------------------
 # 3. MEDICALLY RESPONSIBLE PREDICTION RESULTS DASHBOARD
@@ -229,6 +255,25 @@ if st.session_state.analysis_result is not None:
     p_high_total = (probs.get("mel", 0.0) + probs.get("bcc", 0.0) + probs.get("akiec", 0.0)) * 100
 
     render_section_heading("Prediction Results & Assessment Guidance", "activity")
+
+    if res["is_high_priority"]:
+        render_success_animation(
+            f"Analysis Complete — High-Priority Specialist Cue ({res['predicted_label']} • {res['confidence_percentage']:.1f}%)",
+            res["referral"]["tier"] + " triggered. Prompt in-person dermatological evaluation is strongly advised.",
+            variant="high_alert",
+        )
+    elif res["is_uncertain"]:
+        render_success_animation(
+            f"Analysis Complete — Inconclusive Margin ({res['predicted_label']} • {res['confidence_percentage']:.1f}%)",
+            "Model confidence is low or closely contested across classes; professional dermoscopy is advised.",
+            variant="warning",
+        )
+    else:
+        render_success_animation(
+            f"Analysis Complete — Routine Review Category ({res['predicted_label']} • {res['confidence_percentage']:.1f}%)",
+            f"Predicted {res['predicted_name']} with standard clinical follow-up guidance.",
+            variant="success",
+        )
 
     # Asymmetric Result Overview Row: SVG Confidence Gauge + KPI Summary Cards
     res_left, res_right = st.columns([0.36, 0.64], gap="large")

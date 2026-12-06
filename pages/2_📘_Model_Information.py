@@ -24,6 +24,10 @@ from src.ui_components import (
     render_supported_categories_grid,
     render_footer,
 )
+from src.interactive_3d_models import (
+    render_3d_dermoscope_cnn_model,
+    render_3d_skin_layers_model,
+)
 
 st.set_page_config(
     page_title="Model Architecture | DermAssist AI",
@@ -77,6 +81,9 @@ with col_arch2:
         '</div>',
         unsafe_allow_html=True,
     )
+
+st.markdown("<div style='height: 0.65rem;'></div>", unsafe_allow_html=True)
+render_3d_dermoscope_cnn_model(height=395)
 
 st.markdown("---")
 
@@ -161,7 +168,9 @@ st.markdown("---")
 # ------------------------------------------------------------------------------
 # 4. SUPPORTED CATEGORIES
 # ------------------------------------------------------------------------------
-render_section_heading("4. Seven Supported Diagnostic Categories", "grid")
+render_section_heading("4. Interactive 3D Cutaneous Histology & Seven Categories", "grid")
+render_3d_skin_layers_model(height=450)
+st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
 render_supported_categories_grid()
 
 st.markdown("---")

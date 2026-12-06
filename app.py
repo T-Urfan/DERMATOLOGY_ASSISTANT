@@ -27,12 +27,16 @@ from src.ui_components import (
     load_custom_css,
     render_top_navbar,
     render_sidebar,
-    render_hero_3d_widget,
     render_section_heading,
     render_disclaimer,
     render_metrics_summary,
     render_supported_categories_grid,
     render_footer,
+)
+from src.interactive_3d_models import (
+    render_3d_human_body_atlas,
+    render_3d_skin_layers_model,
+    render_3d_dermoscope_cnn_model,
 )
 
 load_custom_css()
@@ -72,7 +76,7 @@ with st.container():
             '</h1>'
             '<p class="hero-desc">'
             'DermAssist AI applies a two-stage fine-tuned MobileNetV2 vision backbone to dermoscopic imagery across '
-            'seven diagnostic categories—combining sub-30 ms CPU inference, Grad-CAM spatial attention, and transparent referral triage.'
+            'seven diagnostic categories—combining fast ~55 ms CPU inference, Grad-CAM spatial attention, and transparent referral triage.'
             '</p>',
             unsafe_allow_html=True,
         )
@@ -86,7 +90,7 @@ with st.container():
                 st.switch_page("pages/3_📊_Model_Performance.py")
 
     with hero_right:
-        render_hero_3d_widget(acc_str=acc_str, auc_str=auc_str)
+        render_3d_human_body_atlas(height=405, acc_str=acc_str, auc_str=auc_str, compact=True)
 
     # Anchored Frosted Telemetry Dock bridging Hero -> Light Workspace
     dock_html = (
@@ -111,6 +115,27 @@ if metrics_data is not None:
     render_section_heading("Verified Sealed-Test Benchmark Snapshot", "chart")
     render_metrics_summary(metrics_data)
     st.markdown("<div style='height: 1.25rem;'></div>", unsafe_allow_html=True)
+
+# ------------------------------------------------------------------------------
+# 3B. INTERACTIVE 3D DERMATOLOGY & NEURAL SIMULATION STUDIO
+# ------------------------------------------------------------------------------
+render_section_heading("Interactive 3D Dermatology & Neural Studio", "aperture")
+st.caption(
+    "Drag any 3D model to orbit 360°, click lesion markers or pathology buttons to inspect anatomical sites, cutaneous invasion depth, and live MobileNetV2 tensor flow."
+)
+tab_3d_skin, tab_3d_body, tab_3d_cnn = st.tabs([
+    "3D Skin Layers & Invasion Depth",
+    "3D Full-Body Dermatological Atlas",
+    "3D Dermoscope → MobileNetV2 Flow",
+])
+with tab_3d_skin:
+    render_3d_skin_layers_model(height=450)
+with tab_3d_body:
+    render_3d_human_body_atlas(height=450, acc_str=acc_str, auc_str=auc_str, compact=False)
+with tab_3d_cnn:
+    render_3d_dermoscope_cnn_model(height=395)
+
+st.markdown("<div style='height: 1.0rem;'></div>", unsafe_allow_html=True)
 
 # ------------------------------------------------------------------------------
 # 4. ASYMMETRIC BENTO SCREENING WORKFLOW
