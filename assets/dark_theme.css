@@ -447,3 +447,49 @@ div[data-testid="stBaseButton-secondary"] > button:hover,
     color: #cbd5e1 !important;
     fill: #cbd5e1 !important;
 }
+
+/* Card-First Instrument Primitives in Dark Mode */
+.spec-tile,
+.step-card,
+.specimen-card,
+.abcde-tile {
+    background: linear-gradient(180deg, #0e2038 0%, #0b182a 100%) !important;
+    border-color: rgba(94, 234, 212, 0.18) !important;
+    color: #e2e8f0 !important;
+}
+
+.spec-tile-val,
+.step-card-title,
+.specimen-name,
+.kv-v {
+    color: #f8fafc !important;
+}
+
+.spec-tile-lbl {
+    color: #e2e8f0 !important;
+}
+
+.spec-tile-sub,
+.step-card-desc,
+.specimen-cue,
+.specimen-auc,
+.kv-k {
+    color: #94a3b8 !important;
+}
+
+.step-num,
+.abcde-letter {
+    background: rgba(20, 184, 166, 0.22) !important;
+    color: #5eead4 !important;
+}
+
+.meta-chip {
+    background: rgba(20, 184, 166, 0.16) !important;
+    color: #99f6e4 !important;
+    border-color: rgba(94, 234, 212, 0.28) !important;
+}
+
+.kv-item {
+    background: #081324 !important;
+    border-color: rgba(94, 234, 212, 0.14) !important;
+}

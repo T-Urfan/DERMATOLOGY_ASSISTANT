@@ -59,72 +59,59 @@ if metrics_json.exists():
         pass
 
 # ------------------------------------------------------------------------------
-# 1. DARK ATMOSPHERIC HERO WITH 3D NEURAL SPHERE & DOCKED TELEMETRY BAR
+# 1. HERO: 3D ROTATING HUMAN BODY ATLAS + CONCISE ENTRY POINT
 # ------------------------------------------------------------------------------
 with st.container():
     st.markdown('<div class="landing-hero-marker" style="display:none;"></div>', unsafe_allow_html=True)
-    hero_left, hero_right = st.columns([1.25, 1.0], gap="large")
+    hero_left, hero_right = st.columns([1.15, 1.05], gap="large")
 
     with hero_left:
         st.markdown(
-            '<div class="hero-eyebrow">'
+            '<div class="hero-eyebrow" style="text-transform:none; letter-spacing:0.02em; font-size:0.76rem;">'
             '<span class="hero-dot"></span>'
-            'PRECISION DERMATOSCOPY INTELLIGENCE • HAM10000'
+            'HAM10000 dermoscopic decision support · MobileNetV2'
             '</div>'
             '<h1 class="hero-title">'
-            'Skin Lesion Analysis Built for <span class="accent-text">Clinical Clarity</span>'
+            'Dermoscopic skin lesion triage'
             '</h1>'
             '<p class="hero-desc">'
-            'DermAssist AI applies a two-stage fine-tuned MobileNetV2 vision backbone to dermoscopic imagery across '
-            'seven diagnostic categories—combining fast ~55 ms CPU inference, Grad-CAM spatial attention, and transparent referral triage.'
+            'Classify seven skin lesion categories in ~55 ms on CPU with Grad-CAM attention overlays and conservative referral rules.'
             '</p>',
             unsafe_allow_html=True,
         )
 
         cta1, cta2, _ = st.columns([1.15, 1.05, 0.35], gap="small")
         with cta1:
-            if st.button("Start Skin Analysis →", type="primary", use_container_width=True):
+            if st.button("Analyze lesion", type="primary", use_container_width=True):
                 st.switch_page("pages/1_🔬_Lesion_Analysis.py")
         with cta2:
-            if st.button("Explore Benchmarks", type="secondary", use_container_width=True):
+            if st.button("View benchmarks", type="secondary", use_container_width=True):
                 st.switch_page("pages/3_📊_Model_Performance.py")
 
     with hero_right:
         render_3d_human_body_atlas(height=405, acc_str=acc_str, auc_str=auc_str, compact=True)
 
-    # Anchored Frosted Telemetry Dock bridging Hero -> Light Workspace
     dock_html = (
         '<div class="hero-telemetry-dock">'
-        f'<div class="dock-item"><div class="dock-val">{acc_str}</div><div class="dock-lbl">Sealed Test Accuracy</div></div>'
+        f'<div class="dock-item"><div class="dock-val">{acc_str}</div><div class="dock-lbl">Sealed test accuracy</div></div>'
         f'<div class="dock-item"><div class="dock-val">{auc_str}</div><div class="dock-lbl">Macro OvR ROC-AUC</div></div>'
-        f'<div class="dock-item"><div class="dock-val">{test_n_str}</div><div class="dock-lbl">Untouched Test Images</div></div>'
-        '<div class="dock-item"><div class="dock-val">0%</div><div class="dock-lbl">Patient Lesion Leakage</div></div>'
+        f'<div class="dock-item"><div class="dock-val">{test_n_str}</div><div class="dock-lbl">Untouched test images</div></div>'
+        '<div class="dock-item"><div class="dock-val">0%</div><div class="dock-lbl">Lesion-ID leakage</div></div>'
         '</div>'
     )
     st.markdown(dock_html, unsafe_allow_html=True)
 
 # ------------------------------------------------------------------------------
-# 2. CLINICAL RESPONSIBILITY DISCLAIMER
+# 2. COMPACT CLINICAL NOTICE
 # ------------------------------------------------------------------------------
 render_disclaimer()
 
 # ------------------------------------------------------------------------------
-# 3. VERIFIED SEALED-TEST BENCHMARK SUMMARY
+# 3. INTERACTIVE 3D DERMATOLOGY STUDIO (ALL 3 MODELS, LAZY-MOUNTED)
 # ------------------------------------------------------------------------------
-if metrics_data is not None:
-    render_section_heading("Verified Sealed-Test Benchmark Snapshot", "chart")
-    render_metrics_summary(metrics_data)
-    st.markdown("<div style='height: 1.25rem;'></div>", unsafe_allow_html=True)
-
-# ------------------------------------------------------------------------------
-# 3B. INTERACTIVE 3D DERMATOLOGY & NEURAL SIMULATION STUDIO (LAZY-MOUNTED)
-# ------------------------------------------------------------------------------
-render_section_heading("Interactive 3D Dermatology & Neural Studio", "aperture")
-st.caption(
-    "Select a 3D model below (only the active canvas runs to keep scrolling silky smooth). Drag to orbit 360° and click markers or pathology pills."
-)
+render_section_heading("Interactive 3D Dermatology Studio", "aperture")
 studio_choice = st.radio(
-    "Choose 3D interactive model:",
+    "Select 3D model:",
     options=[
         "3D Skin Layers & Invasion Depth",
         "3D Full-Body Dermatological Atlas",
@@ -144,94 +131,56 @@ else:
 st.markdown("<div style='height: 1.0rem;'></div>", unsafe_allow_html=True)
 
 # ------------------------------------------------------------------------------
-# 4. ASYMMETRIC BENTO SCREENING WORKFLOW
+# 4. 4-STEP SCREENING PIPELINE CARDS (SCANNABLE, ZERO WALLS OF TEXT)
 # ------------------------------------------------------------------------------
-render_section_heading("How the Screening Workflow Operates", "layers")
+render_section_heading("Screening workflow", "layers")
+wf_cols = st.columns(4, gap="medium")
+steps = [
+    ("01", "Validate upload", "Checks JPG/PNG container, EXIF orientation, ≥64×64 size & pixel variance."),
+    ("02", "Standardize tensor", "White-composites alpha channels, resizes to 224×224 & applies ImageNet norm."),
+    ("03", "Run MobileNetV2", "2.55M-parameter CNN computes 7 softmax scores (~55 ms) + Grad-CAM heatmap."),
+    ("04", "Stratify referral", "Flags MEL, BCC & AKIEC or P(MEL) ≥ 30% as high-priority specialist referrals."),
+]
+for col, (num, title, desc) in zip(wf_cols, steps):
+    with col:
+        st.markdown(
+            f'<div class="step-card">'
+            f'<div class="step-num">{num}</div>'
+            f'<div class="step-card-title">{title}</div>'
+            f'<p class="step-card-desc">{desc}</p>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
 
-bento_left, bento_right = st.columns([1.1, 1.0], gap="large")
-
-with bento_left:
-    st.markdown(
-        '<div class="clinical-card" style="height: 100%; border-left: 4px solid #0d9488; background: linear-gradient(135deg, #ffffff 0%, #f4fbfa 100%);">'
-        '<span class="step-pill">Stage 01 &amp; 02 • Vision Pipeline</span>'
-        '<h4 style="margin: 0 0 0.65rem 0; font-size: 1.18rem;">Standardized Dermoscopic Ingestion &amp; Deep Feature Extraction</h4>'
-        '<p style="font-size: 0.92rem; color: #334155; line-height: 1.65; margin-bottom: 0.9rem;">'
-        'Every uploaded JPG, JPEG, or PNG undergoes integrity validation (minimum 64×64 resolution, corruption checks, alpha compositing, '
-        'and variance verification) before deterministic 224×224 ImageNet tensor scaling.'
-        '</p>'
-        '<p style="font-size: 0.91rem; color: #475569; line-height: 1.62; margin-bottom: 0;">'
-        'MobileNetV2 depthwise-separable inverted residual blocks extract pigment network and vascular descriptors in ~55 ms on CPU, '
-        'generating 7 calibrated softmax scores alongside Grad-CAM spatial attention maps.'
-        '</p>'
-        '</div>',
-        unsafe_allow_html=True,
-    )
-
-with bento_right:
-    st.markdown(
-        '<div class="clinical-card">'
-        '<span class="step-pill">Stage 03 • Triage Mapping</span>'
-        '<h4 style="margin: 0 0 0.45rem 0;">Documented High-Priority vs. Follow-Up Routing</h4>'
-        '<p style="font-size: 0.89rem; color: #475569; line-height: 1.56; margin-bottom: 0;">'
-        'Separates <code>MEL</code>, <code>BCC</code>, and <code>AKIEC</code> as Specialist Assessment cues from standard categories, '
-        'while flagging low-confidence or ambiguous margins as inconclusive.'
-        '</p>'
-        '</div>'
-        '<div class="clinical-card" style="margin-bottom: 0;">'
-        '<span class="step-pill">Scientific Safeguard • Strict Grouping</span>'
-        '<h4 style="margin: 0 0 0.45rem 0;">Zero Lesion-ID Overlap Across Splits</h4>'
-        '<p style="font-size: 0.89rem; color: #475569; line-height: 1.56; margin-bottom: 0;">'
-        'All 10,015 HAM10000 images (7,470 unique lesions) were partitioned using <code>StratifiedGroupKFold</code> so no patient lesion spans '
-        'Training (6,678), Validation (1,323), and sealed Test (2,014) sets.'
-        '</p>'
-        '</div>',
-        unsafe_allow_html=True,
-    )
-
-st.markdown("---")
+st.markdown("<div style='height: 1.0rem;'></div>", unsafe_allow_html=True)
 
 # ------------------------------------------------------------------------------
-# 5. TECHNOLOGY & MODEL ARCHITECTURE OVERVIEW
+# 5. KEY ENGINEERING SPEC TILES
 # ------------------------------------------------------------------------------
-render_section_heading("Architecture & Engineering Principles", "cpu")
+render_section_heading("System specifications", "cpu")
+spec_cols = st.columns(4, gap="medium")
+specs = [
+    ("9.98 MB", "Inference checkpoint", "Stripped MobileNetV2 weights · 2.55M params"),
+    ("7,470", "Unique patient lesions", "StratifiedGroupKFold · 6,678 / 1,323 / 2,014"),
+    (mel_auc_str, "Melanoma OvR AUC", "Monotonic P(MEL) ≥ 30% safety override"),
+    ("100", "Automated QA checks", "77 pytest unit/edge tests + 23 QA benchmarks"),
+]
+for col, (val, lbl, sub) in zip(spec_cols, specs):
+    with col:
+        st.markdown(
+            f'<div class="spec-tile">'
+            f'<div class="spec-tile-val">{val}</div>'
+            f'<div class="spec-tile-lbl">{lbl}</div>'
+            f'<div class="spec-tile-sub">{sub}</div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
 
-tech_a, tech_b = st.columns(2, gap="medium")
-
-with tech_a:
-    st.markdown(
-        '<div class="clinical-card">'
-        '<h4 style="margin: 0 0 0.55rem 0;">Two-Stage MobileNetV2 Transfer Learning</h4>'
-        '<p style="font-size: 0.9rem; color: #475569; line-height: 1.62; margin-bottom: 0.75rem;">'
-        'Pretrained ImageNet1K_V2 backbone (2.55M total parameters) extended with a dropout-regularized 256-unit classification head. '
-        'Stage 1 tunes the classifier head; Stage 2 unfreezes deep filters with differential AdamW rates, smoothed class weights, and label smoothing (0.05).'
-        '</p>'
-        '<div style="font-size: 0.8rem; color: #0d9488; font-weight: 600;">Deterministic eval() inference • Matched preprocessing</div>'
-        '</div>',
-        unsafe_allow_html=True,
-    )
-
-with tech_b:
-    st.markdown(
-        '<div class="clinical-card">'
-        '<h4 style="margin: 0 0 0.55rem 0;">Explainable Predictions &amp; Safety Transparency</h4>'
-        '<p style="font-size: 0.9rem; color: #475569; line-height: 1.62; margin-bottom: 0.75rem;">'
-        f'Every test class exceeds <code>0.90</code> OvR ROC-AUC (Melanoma AUC: <code>{mel_auc_str}</code>). Because automated classifiers still incur false negatives, '
-        'all predictions are framed strictly as model confidence cues rather than clinical diagnoses.'
-        '</p>'
-        '<div style="font-size: 0.8rem; color: #0284c7; font-weight: 600;">Grad-CAM attention overlays • Complete uncertainty disclosure</div>'
-        '</div>',
-        unsafe_allow_html=True,
-    )
-
-st.markdown("---")
+st.markdown("<div style='height: 1.0rem;'></div>", unsafe_allow_html=True)
 
 # ------------------------------------------------------------------------------
-# 6. SEVEN SUPPORTED DIAGNOSTIC CATEGORIES
+# 6. COMPACT 7-CLASS SPECIMEN DECK
 # ------------------------------------------------------------------------------
-render_section_heading("Seven Supported Diagnostic Categories (HAM10000)", "grid")
-st.markdown(
-    "Curated from the multi-source HAM10000 benchmark (Medical University of Vienna & University of Queensland):"
-)
-
+render_section_heading("Seven HAM10000 categories", "grid")
 render_supported_categories_grid()
 render_footer()

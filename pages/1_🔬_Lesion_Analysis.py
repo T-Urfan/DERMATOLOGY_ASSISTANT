@@ -54,8 +54,8 @@ render_top_navbar(active_page="analysis")
 
 render_header(
     title="Skin Lesion Analysis",
-    subtitle="Upload a dermoscopic photograph or load a held-out HAM10000 test sample for real MobileNetV2 inference and Grad-CAM attention visualization",
-    badge_text="Live PyTorch Inference Workspace",
+    subtitle="Upload a dermoscopic photo or pick a held-out HAM10000 sample for live MobileNetV2 inference & Grad-CAM.",
+    badge_text="Live PyTorch Inference",
 )
 render_disclaimer()
 
@@ -169,9 +169,9 @@ with col_input:
         st.markdown("<div style='height: 0.45rem;'></div>", unsafe_allow_html=True)
         btn_col1, btn_col2 = st.columns([1.45, 1.0])
         with btn_col1:
-            analyze_clicked = st.button("Run Model Analysis →", type="primary", use_container_width=True)
+            analyze_clicked = st.button("Analyze lesion", type="primary", use_container_width=True)
         with btn_col2:
-            if st.button("Clear Image", type="secondary", use_container_width=True):
+            if st.button("Clear", type="secondary", use_container_width=True):
                 st.session_state.active_image = None
                 st.session_state.analysis_result = None
                 st.session_state.gradcam_cache_key = None
@@ -291,7 +291,7 @@ if st.session_state.analysis_result is not None:
                 '<div class="metric-box">'
                 f'<div class="metric-value">{res["predicted_label"]}</div>'
                 '<div class="metric-label">Primary Predicted Category</div>'
-                f'<div class="metric-sub">{res["predicted_name"][:32]}</div>'
+                f'<div class="metric-sub">{res["predicted_name"]}</div>'
                 '</div>',
                 unsafe_allow_html=True,
             )
@@ -362,14 +362,20 @@ if st.session_state.analysis_result is not None:
             st.info("Grad-CAM saliency overlay could not be computed for this input.")
 
     with tab_context:
-        c_left, c_right = st.columns([1.1, 0.9], gap="large")
+        c_left, c_right = st.columns([1.05, 0.95], gap="large")
         with c_left:
-            st.markdown(f"#### Category Summary: `{res['predicted_label']}` — {res['predicted_name']}")
-            st.markdown(f"**Biological Overview:** {res['description']}")
-            st.markdown(f"**Recommended Action:** {res['referral']['action']}")
-            st.info(
-                "Responsible Interpretation Reminder: Automated softmax confidence reflects statistical visual similarity "
-                "to the HAM10000 training distribution—not a confirmed diagnosis. Always consult a licensed dermatologist."
+            st.markdown(
+                f'<div class="clinical-card">'
+                f'<div class="specimen-top"><span class="specimen-code" style="background:rgba(13,148,136,0.14); color:#0d9488;">{res["predicted_label"]}</span>'
+                f'<span class="specimen-auc">{res["confidence_percentage"]:.1f}% confidence</span></div>'
+                f'<h4 style="margin:0.2rem 0 0.45rem 0;">{res["predicted_name"]}</h4>'
+                f'<p class="step-card-desc" style="font-size:0.86rem; margin-bottom:0.65rem;">{res["description"]}</p>'
+                f'<div class="kv-item" style="margin-top:0.55rem;">'
+                f'<div class="kv-k">Recommended Next Step</div>'
+                f'<div style="font-size:0.84rem; font-weight:600; margin-top:0.15rem;">{res["referral"]["action"]}</div>'
+                f'</div>'
+                f'</div>',
+                unsafe_allow_html=True,
             )
             export_payload = {
                 "timestamp_utc": datetime.now(timezone.utc).isoformat(),
@@ -387,31 +393,34 @@ if st.session_state.analysis_result is not None:
                 "disclaimer": res["disclaimer"],
             }
             st.download_button(
-                label="Download Screening Summary (JSON)",
+                label="Download screening summary (JSON)",
                 data=json.dumps(export_payload, indent=2),
                 file_name=f"dermassist_summary_{res['predicted_code']}.json",
                 mime="application/json",
                 use_container_width=True,
             )
         with c_right:
-            st.markdown(
-                '<div class="clinical-card" style="background-color: #f8fbff;">'
-                '<h4 style="margin-top: 0;">Standard ABCDE Lesion Reference</h4>'
-                '<ul style="font-size: 0.88rem; color: #334155; line-height: 1.65; margin-bottom: 0;">'
-                '<li><strong>A — Asymmetry:</strong> One half does not mirror the other half.</li>'
-                '<li><strong>B — Border:</strong> Irregular, notched, or poorly defined edges.</li>'
-                '<li><strong>C — Color:</strong> Multiple hues (tan, brown, black, red, white, blue).</li>'
-                '<li><strong>D — Diameter:</strong> Larger than 6 mm or progressively expanding.</li>'
-                '<li><strong>E — Evolution:</strong> Any change in size, shape, color, elevation, or bleeding.</li>'
-                '</ul>'
-                '</div>',
-                unsafe_allow_html=True,
+            abcde_items = [
+                ("A", "Asymmetry", "One half does not match the other."),
+                ("B", "Border", "Irregular, scalloped, or blurred edges."),
+                ("C", "Color", "Multiple shades of brown, black, red, or blue."),
+                ("D", "Diameter", "Larger than 6 mm or expanding."),
+                ("E", "Evolution", "Any change in size, shape, color, or bleeding."),
+            ]
+            tiles_html = "".join(
+                f'<div class="abcde-tile">'
+                f'<span class="abcde-letter">{ltr}</span>'
+                f'<div><div class="step-card-title" style="font-size:0.88rem; margin-bottom:0.1rem;">{title}</div>'
+                f'<div class="step-card-desc" style="font-size:0.79rem;">{desc}</div></div>'
+                f'</div>'
+                for ltr, title, desc in abcde_items
             )
+            st.markdown(tiles_html, unsafe_allow_html=True)
 
 elif st.session_state.active_image is not None and st.session_state.analysis_result is None:
     st.markdown(
-        '<div style="text-align: center; color: #475569; padding: 1.5rem 0; font-size: 0.96rem;">'
-        'Image validated. Click <strong>"Run Model Analysis →"</strong> above to compute real MobileNetV2 predictions.'
+        '<div class="spec-tile-sub" style="text-align: center; padding: 1.35rem 0; font-size: 0.94rem;">'
+        'Image validated. Click <strong>"Analyze lesion"</strong> above to run MobileNetV2 inference.'
         '</div>',
         unsafe_allow_html=True,
     )

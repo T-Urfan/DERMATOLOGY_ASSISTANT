@@ -125,7 +125,7 @@ def inject_scroll_motion_engine():
             if (prefersReduced) return;
 
             // 2. Scroll-Down Reveal Cascade via IntersectionObserver
-            const SELECTOR = '.clinical-card, .metric-box, .section-head, .category-mini-card, .score-bar-container, .clinical-footer';
+            const SELECTOR = '.clinical-card, .metric-box, .section-head, .category-mini-card, .score-bar-container, .clinical-footer, .spec-tile, .step-card, .specimen-card, .abcde-tile';
             const io = new IntersectionObserver((entries) => {
                 let stagger = 0;
                 entries.forEach((entry) => {
@@ -336,11 +336,11 @@ def render_top_navbar(active_page: str = "home"):
 
         with nav_cols[7]:
             if active_page != "analysis":
-                if st.button("Start Analysis →", key=f"nav_cta_{active_page}", type="primary", use_container_width=True):
+                if st.button("Analyze lesion", key=f"nav_cta_{active_page}", type="primary", use_container_width=True):
                     st.switch_page("pages/1_🔬_Lesion_Analysis.py")
             else:
                 st.markdown(
-                    '<div style="text-align:right; padding:0.42rem 0.2rem; font-family:\'JetBrains Mono\',monospace; font-size:0.72rem; color:#14b8a6; font-weight:700;">● LIVE ENGINE</div>',
+                    '<div style="text-align:right; padding:0.42rem 0.2rem; font-family:\'IBM Plex Mono\',monospace; font-size:0.72rem; color:#14b8a6; font-weight:700;">● Live engine</div>',
                     unsafe_allow_html=True,
                 )
 
@@ -937,58 +937,60 @@ def render_metrics_summary(metrics_dict: Dict[str, Any]):
 
 
 def render_supported_categories_grid():
-    """Render architectural grouped catalog separating High-Priority from Standard Follow-Up categories."""
+    """Render compact scannable specimen cards separating High-Priority (3) from Routine (4) categories."""
     high_priority = [
-        ("MEL", "Melanoma", "High-Priority Review", "#dc2626", "#fef2f2", CLASS_DESCRIPTIONS["mel"]),
-        ("BCC", "Basal Cell Carcinoma", "High-Priority Review", "#dc2626", "#fef2f2", CLASS_DESCRIPTIONS["bcc"]),
-        ("AKIEC", "Actinic Keratosis / Bowen's", "High-Priority Review", "#d97706", "#fffbeb", CLASS_DESCRIPTIONS["akiec"]),
+        ("MEL", "Melanoma", "0.903 AUC", "11.1%", "#dc2626", "Irregular pigment network; urgent biopsy review."),
+        ("BCC", "Basal Cell Carcinoma", "0.970 AUC", "5.1%", "#dc2626", "Pearly borders & arborizing vessels; specialist excision."),
+        ("AKIEC", "Actinic Keratosis / IEC", "0.980 AUC", "3.3%", "#d97706", "UV-induced scaly pre-malignant plaque; dermatology consult."),
     ]
     standard_followup = [
-        ("NV", "Melanocytic Nevus (Mole)", "Standard Follow-Up", "#0284c7", "#f0f9ff", CLASS_DESCRIPTIONS["nv"]),
-        ("BKL", "Benign Keratosis-like", "Standard Follow-Up", "#0284c7", "#f0f9ff", CLASS_DESCRIPTIONS["bkl"]),
-        ("DF", "Dermatofibroma", "Standard Follow-Up", "#0284c7", "#f0f9ff", CLASS_DESCRIPTIONS["df"]),
-        ("VASC", "Vascular Lesion", "Standard Follow-Up", "#0284c7", "#f0f9ff", CLASS_DESCRIPTIONS["vasc"]),
+        ("NV", "Melanocytic Nevus", "0.946 AUC", "67.0%", "#0d9488", "Symmetric benign mole; routine ABCDE check."),
+        ("BKL", "Benign Keratosis", "0.911 AUC", "11.0%", "#0284c7", "Sharply demarcated seborrheic keratosis or lentigo."),
+        ("DF", "Dermatofibroma", "0.942 AUC", "1.2%", "#0284c7", "Firm benign dermal nodule with central white patch."),
+        ("VASC", "Vascular Lesion", "0.976 AUC", "1.4%", "#0891b2", "Well-defined cherry angioma or vascular lacunae."),
     ]
 
     st.markdown(
-        '<div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:#b91c1c; margin: 0.4rem 0 0.5rem 0;">'
-        'Group A • High-Priority Specialist Assessment Categories (3)'
+        '<div style="font-size:0.84rem; font-weight:700; color:#b91c1c; margin: 0.2rem 0 0.55rem 0;">'
+        'Specialist assessment priority (3 classes)'
         '</div>',
         unsafe_allow_html=True,
     )
     cols_hp = st.columns(3, gap="medium")
-    for idx, (code, name, tier, border_color, bg_color, desc) in enumerate(high_priority):
+    for idx, (code, name, auc, prev, accent, cue) in enumerate(high_priority):
         with cols_hp[idx]:
-            html = (
-                f'<div class="category-mini-card" style="border-top: 3px solid {border_color}; background: linear-gradient(180deg, {bg_color} 0%, #ffffff 35%);">'
-                '<div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem;">'
-                f'<strong style="color: #0f2942; font-size: 0.94rem;">{name} (<code style="color: {border_color};">{code}</code>)</strong>'
+            st.markdown(
+                f'<div class="specimen-card" style="border-top: 3px solid {accent};">'
+                '<div class="specimen-top">'
+                f'<span class="specimen-code" style="background:rgba(220,38,38,0.12); color:{accent};">{code}</span>'
+                f'<span class="specimen-auc">{auc} · {prev}</span>'
                 '</div>'
-                f'<div style="margin-bottom: 0.45rem;"><span class="badge-tag" style="background-color: {border_color}; color: #ffffff;">{tier}</span></div>'
-                f'<div style="font-size: 0.83rem; color: #475569; line-height: 1.48;">{desc}</div>'
-                '</div>'
+                f'<div class="specimen-name">{name}</div>'
+                f'<p class="specimen-cue">{cue}</p>'
+                '</div>',
+                unsafe_allow_html=True,
             )
-            st.markdown(html, unsafe_allow_html=True)
 
     st.markdown(
-        '<div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:#0369a1; margin: 0.65rem 0 0.5rem 0;">'
-        'Group B • Standard Clinical Follow-Up Categories (4)'
+        '<div style="font-size:0.84rem; font-weight:700; color:#0369a1; margin: 0.5rem 0 0.55rem 0;">'
+        'Standard clinical follow-up (4 classes)'
         '</div>',
         unsafe_allow_html=True,
     )
-    cols_std = st.columns(2, gap="medium")
-    for idx, (code, name, tier, border_color, bg_color, desc) in enumerate(standard_followup):
-        with cols_std[idx % 2]:
-            html = (
-                f'<div class="category-mini-card" style="border-left: 4px solid {border_color}; background: linear-gradient(90deg, {bg_color} 0%, #ffffff 30%);">'
-                '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">'
-                f'<strong style="color: #0f2942; font-size: 0.95rem;">{name} (<code style="color: {border_color};">{code}</code>)</strong>'
-                f'<span class="badge-tag" style="background-color: {border_color}; color: #ffffff;">{tier}</span>'
+    cols_std = st.columns(4, gap="medium")
+    for idx, (code, name, auc, prev, accent, cue) in enumerate(standard_followup):
+        with cols_std[idx]:
+            st.markdown(
+                f'<div class="specimen-card" style="border-top: 3px solid {accent};">'
+                '<div class="specimen-top">'
+                f'<span class="specimen-code" style="background:rgba(13,148,136,0.12); color:{accent};">{code}</span>'
+                f'<span class="specimen-auc">{auc} · {prev}</span>'
                 '</div>'
-                f'<div style="font-size: 0.84rem; color: #475569; line-height: 1.48;">{desc}</div>'
-                '</div>'
+                f'<div class="specimen-name">{name}</div>'
+                f'<p class="specimen-cue">{cue}</p>'
+                '</div>',
+                unsafe_allow_html=True,
             )
-            st.markdown(html, unsafe_allow_html=True)
 
 
 _GRADCAM_LOCK = threading.Lock()

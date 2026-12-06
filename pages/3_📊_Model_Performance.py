@@ -41,9 +41,9 @@ render_sidebar()
 render_top_navbar(active_page="perf")
 
 render_header(
-    title="Model Performance & Evaluation Analytics",
-    subtitle="Genuine Sealed Test-Partition Benchmarks, Confusion Matrix & Training Convergence Curves",
-    badge_text="AI2002 Software Category Evaluation Rubric",
+    title="Model Performance",
+    subtitle="Sealed test-partition metrics, melanoma safety audit, confusion matrix, and training curves.",
+    badge_text="2,014 Unseen Test Images · 0% Leakage",
 )
 render_disclaimer()
 
@@ -69,39 +69,33 @@ if history_csv_path.exists():
 
 if metrics_data is None or class_df is None:
     st.error(
-        "❌ **Evaluation Artifacts Not Found:** Missing `reports/test_metrics.json` or `reports/classification_report.csv`."
+        "Evaluation artifacts not found: missing `reports/test_metrics.json` or `reports/classification_report.csv`."
     )
     st.stop()
 
 # ------------------------------------------------------------------------------
 # 2. GLOBAL BENCHMARK KPI STRIP
 # ------------------------------------------------------------------------------
-render_section_heading("1. Global Sealed Test Partition Metrics", "chart")
-st.markdown(
-    f"Evaluated strictly on the **untouched test partition** (`data/processed/test_metadata.csv`, **N = {metrics_data['total_test_samples']:,} images**) "
-    "with zero patient lesion overlap against training or validation partitions."
-)
+render_section_heading("Sealed Test Partition Metrics", "chart")
 
 render_metrics_summary(metrics_data)
-st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
+st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
 
-# Secondary metric strip inside clean clinical cards
-col_m1, col_m2, col_m3, col_m4 = st.columns(4)
+col_m1, col_m2, col_m3, col_m4 = st.columns(4, gap="small")
 sec_cards = [
-    (col_m1, f"{metrics_data.get('macro_precision', 0)*100:.2f}%", "Macro Precision"),
-    (col_m2, f"{metrics_data.get('macro_recall', 0)*100:.2f}%", "Macro Recall"),
-    (col_m3, f"{metrics_data.get('weighted_f1', 0)*100:.2f}%", "Weighted F1-Score"),
-    (col_m4, f"{metrics_data.get('melanoma_risk_analysis', {}).get('sensitivity_recall', 0.0)*100:.2f}%", "Melanoma Argmax Recall"),
+    (col_m1, f"{metrics_data.get('macro_precision', 0)*100:.2f}%", "Macro Precision", "Unweighted 7-class mean"),
+    (col_m2, f"{metrics_data.get('macro_recall', 0)*100:.2f}%", "Macro Recall", "Balanced sensitivity"),
+    (col_m3, f"{metrics_data.get('weighted_f1', 0)*100:.2f}%", "Weighted F1", "Support-weighted F1"),
+    (col_m4, f"{metrics_data.get('melanoma_risk_analysis', {}).get('sensitivity_recall', 0.0)*100:.2f}%", "MEL Argmax Recall", "Standard top-1 recall"),
 ]
-for c, val, lbl in sec_cards:
+for c, val, lbl, sub in sec_cards:
     with c:
         st.markdown(
-            f"""
-            <div class="clinical-card" style="text-align:center; padding: 0.95rem 0.75rem;">
-                <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:1.35rem; font-weight:800; color:#0f2942;">{val}</div>
-                <div style="font-size:0.75rem; font-weight:600; color:#64748b; text-transform:uppercase; letter-spacing:0.05em; margin-top:0.2rem;">{lbl}</div>
-            </div>
-            """,
+            f'<div class="spec-tile">'
+            f'<div class="spec-tile-val">{val}</div>'
+            f'<div class="spec-tile-lbl">{lbl}</div>'
+            f'<div class="spec-tile-sub">{sub}</div>'
+            f'</div>',
             unsafe_allow_html=True,
         )
 
@@ -110,57 +104,50 @@ st.markdown("---")
 # ------------------------------------------------------------------------------
 # 3. MELANOMA SENSITIVITY & CLINICAL SAFETY AUDIT
 # ------------------------------------------------------------------------------
-render_section_heading("2. Melanoma Recall & Safety Transparency Audit", "shield")
+render_section_heading("Melanoma Safety Audit", "shield")
 
 mel_data = metrics_data.get("melanoma_risk_analysis", {})
-col_mel1, col_mel2 = st.columns([1.2, 0.8], gap="large")
+mel_tot = mel_data.get("total_actual_melanoma", 0)
+mel_tp = mel_data.get("true_positives", 0)
+mel_fn = mel_data.get("false_negatives", 0)
+mel_rec = mel_data.get("sensitivity_recall", 0.0) * 100
+mel_t030_rec = mel_data.get("screening_threshold_030_recall", 0.0) * 100
+mel_t030_tp = mel_data.get("screening_threshold_030_tp", 0)
 
-with col_mel1:
-    st.markdown(
-        f"""
-        <div class="risk-card-high">
-            <h4 style="color: #b91c1c; margin: 0 0 0.55rem 0;">CRITICAL CLINICAL AUDIT METRICS</h4>
-            <p style="font-size: 0.93rem; color: #334155; line-height: 1.58;">
-                High overall accuracy can mask false negatives on high-risk lesions. Below are the exact Melanoma
-                metrics recorded on the untouched test partition:
-            </p>
-            <ul style="font-size: 0.9rem; color: #1e293b; line-height: 1.68; margin-bottom: 0;">
-                <li><strong>Total Confirmed Melanomas in Test Set:</strong> <code>{mel_data.get('total_actual_melanoma', 0):,}</code></li>
-                <li><strong>Melanoma True Positives (Argmax):</strong> <code>{mel_data.get('true_positives', 0)}</code></li>
-                <li><strong>Melanoma False Negatives (Argmax):</strong> <code>{mel_data.get('false_negatives', 0)}</code></li>
-                <li><strong>Argmax Sensitivity / Recall:</strong> <code>{mel_data.get('sensitivity_recall', 0.0)*100:.2f}%</code></li>
-                <li><strong>Triage Alert Sensitivity (P(MEL) &ge; 0.30):</strong> <code>{mel_data.get('screening_threshold_030_recall', 0.0)*100:.2f}%</code> ({mel_data.get('screening_threshold_030_tp', 0)} TP)</li>
-            </ul>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+s1, s2, s3, s4 = st.columns(4, gap="small")
+safety_tiles = [
+    (s1, f"{mel_tot:,}", "Confirmed Melanomas", "Sealed test-set cases", "#0f2942"),
+    (s2, f"{mel_tp} ({mel_rec:.1f}%)", "Argmax True Positives", "Top-1 predicted MEL", "#0d9488"),
+    (s3, f"{mel_t030_tp} ({mel_t030_rec:.1f}%)", "Triage Alert TP", "Flagged at P(MEL) ≥ 0.30", "#d97706"),
+    (s4, f"{mel_fn}", "Argmax False Negatives", "Missed without alert gate", "#dc2626"),
+]
+for col, val, lbl, sub, accent in safety_tiles:
+    with col:
+        st.markdown(
+            f'<div class="spec-tile" style="border-top: 3px solid {accent};">'
+            f'<div class="spec-tile-val" style="font-size: 1.38rem;">{val}</div>'
+            f'<div class="spec-tile-lbl">{lbl}</div>'
+            f'<div class="spec-tile-sub">{sub}</div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
 
-with col_mel2:
-    mel_fn = mel_data.get("false_negatives", 0)
-    mel_tot = mel_data.get("total_actual_melanoma", 0)
-    st.markdown(
-        f"""
-        <div class="clinical-card" style="height: 100%; border-top: 4px solid #dc2626;">
-            <h4 style="margin: 0 0 0.6rem 0;">Clinical Safety Verdict</h4>
-            <p style="font-size: 0.91rem; color: #475569; line-height: 1.58; margin-bottom: 0;">
-                <strong>The model cannot and must not be described as clinically validated or safe.</strong><br><br>
-                Even with <strong>{metrics_data.get('overall_accuracy', 0)*100:.2f}%</strong> overall accuracy and
-                <strong>{metrics_data.get('macro_roc_auc', 0):.4f}</strong> Macro ROC-AUC, the classifier recorded
-                <strong>{mel_fn} false negatives</strong> out of {mel_tot} Melanoma cases under standard argmax.
-                Professional dermatoscopic inspection remains mandatory for every lesion.
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+st.markdown("<div style='height: 0.7rem;'></div>", unsafe_allow_html=True)
+st.markdown(
+    f'<div class="risk-card-high" style="padding: 1.05rem 1.25rem; margin-bottom: 0.5rem;">'
+    f'<strong>Clinical Safety Verdict:</strong> Not clinically validated for autonomous diagnosis. '
+    f'Despite {metrics_data.get("overall_accuracy", 0)*100:.2f}% accuracy and {metrics_data.get("macro_roc_auc", 0):.4f} Macro AUC, '
+    f'argmax missed {mel_fn} of {mel_tot} melanomas — dermatoscopic examination by a specialist remains mandatory.'
+    f'</div>',
+    unsafe_allow_html=True,
+)
 
 st.markdown("---")
 
 # ------------------------------------------------------------------------------
 # 4. INTERACTIVE PER-CLASS CHART, REPORT TABLE, CONFUSION MATRIX & HISTORY
 # ------------------------------------------------------------------------------
-render_section_heading("3. Per-Class Performance, Confusion Matrix & Training Curves", "activity")
+render_section_heading("Per-Class Analytics & Convergence", "activity")
 
 tab_interactive, tab_table, tab_cm, tab_history = st.tabs([
     "Interactive Analytics",
@@ -241,7 +228,7 @@ st.markdown("---")
 # ------------------------------------------------------------------------------
 # 5. PUBLICATION VISUALIZATIONS GALLERY
 # ------------------------------------------------------------------------------
-render_section_heading("4. Analytical Visualization Gallery", "eye")
+render_section_heading("Analytical Visualization Gallery", "eye")
 col_v1, col_v2 = st.columns(2, gap="large")
 
 with col_v1:
@@ -257,17 +244,15 @@ with col_v2:
     if per_class_img_path.exists():
         st.image(str(per_class_img_path), caption="Per-Class Precision, Recall & F1 Comparison", use_container_width=True)
     st.markdown(
-        f"""
-        <div class="clinical-card" style="margin-top: 1.25rem;">
-            <h4 style="margin: 0 0 0.55rem 0;">Evaluation Findings &amp; Error Summary</h4>
-            <p style="font-size: 0.9rem; color: #475569; line-height: 1.6; margin-bottom: 0;">
-                <strong>Verified Results ({metrics_data.get('overall_accuracy', 0)*100:.2f}% Acc, {metrics_data.get('macro_roc_auc', 0):.4f} AUC):</strong><br>
-                MobileNetV2 achieved ROC-AUC &gt; 0.90 on all seven lesion categories, with strong recall on
-                <code>AKIEC</code> (72.1%), <code>BCC</code> (71.0%), and <code>VASC</code> (85.3%). Remaining errors stem
-                from severe rarity in <code>DF</code> (22 test samples) and visual pigment overlap among <code>MEL</code>, <code>NV</code>, and <code>BKL</code>.
-            </p>
-        </div>
-        """,
+        '<div class="clinical-card" style="margin-top: 1rem;">'
+        '<div class="step-card-title" style="margin-bottom: 0.45rem;">Key Takeaways</div>'
+        '<div class="kv-grid">'
+        '<div class="kv-item"><div class="kv-k">All-Class ROC-AUC</div><div class="kv-v">&gt; 0.90 across all 7</div></div>'
+        '<div class="kv-item"><div class="kv-k">Strongest Recalls</div><div class="kv-v">NV 91% · VASC 85%</div></div>'
+        '<div class="kv-item"><div class="kv-k">High-Risk Recalls</div><div class="kv-v">AKIEC 72% · BCC 71%</div></div>'
+        '<div class="kv-item"><div class="kv-k">Primary Bottleneck</div><div class="kv-v">DF rarity · MEL/NV overlap</div></div>'
+        '</div>'
+        '</div>',
         unsafe_allow_html=True,
     )
 
