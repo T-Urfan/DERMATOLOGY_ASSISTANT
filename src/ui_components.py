@@ -750,7 +750,7 @@ def generate_gradcam_overlay(
     try:
         import torch
         import matplotlib
-        from src.prediction_service import load_cached_model
+        from src.prediction_service import load_cached_model, MODEL_INFERENCE_LOCK
         from src.preprocessing import preprocess_numpy
 
         model, device = load_cached_model()
@@ -767,13 +767,14 @@ def generate_gradcam_overlay(
         input_tensor = torch.from_numpy(chw).unsqueeze(0).to(device)
         input_tensor.requires_grad_(True)
 
-        with _GRADCAM_LOCK:
+        with MODEL_INFERENCE_LOCK:
             captured = []
             target_layer = model.backbone.features[-1]
 
             def fwd_hook(_module, _inp, out):
-                out.retain_grad()
-                captured.append(out)
+                if out.requires_grad:
+                    out.retain_grad()
+                    captured.append(out)
 
             handle = target_layer.register_forward_hook(fwd_hook)
 

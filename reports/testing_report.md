@@ -24,26 +24,26 @@ The table below records all 23 test cases executed against the live system:
 
 | ID | Category | Test Case Name | Input Specification | Expected Outcome | Actual Outcome | Status | Latency |
 |:---:|:---:|---|---|---|---|:---:|:---:|
-| **`TC-01`** | Functional | Valid JPG Image Upload & Prediction | `RGB 300x300 JPEG (approx 25 KB)` | Validation SUCCESS; Inference outputs 7 probabilities | Status: PASS, Top: nv | **PASS** | 3062.65 ms |
-| **`TC-02`** | Functional | Valid JPEG Image Upload & Prediction | `RGB 300x300 JPEG extension` | Validation SUCCESS; Inference outputs 7 probabilities | Status: PASS, Pred: nv | **PASS** | 82.03 ms |
-| **`TC-03`** | Functional | Valid PNG Image Upload & Prediction | `RGB 320x240 PNG image` | Validation SUCCESS; Inference outputs 7 probabilities | Status: PASS, Pred: nv | **PASS** | 103.4 ms |
-| **`TC-04`** | Functional | Empty File Handling (0 bytes) | `0-byte empty file payload` | Validation REJECTS with informative 'empty file' error | Handled correctly: 'The uploaded file is empty (0 bytes).' | **PASS** | 0.07 ms |
-| **`TC-05`** | Functional | Corrupted Image Payload Rejection | `Truncated / invalid binary image stream` | Validation REJECTS safely with decoding error | Handled correctly: 'Image decoding failed: File appears to be corrupted or invalid (Truncated File Read).' | **PASS** | 0.15 ms |
-| **`TC-06`** | Functional | Unsupported Format (.pdf) Rejection | `PDF document disguised as upload` | Validation REJECTS with unsupported format message | Handled correctly: 'Unsupported file format '.pdf'. Please upload a JPG, JPEG, or PNG image.' | **PASS** | 0.03 ms |
-| **`TC-07`** | Functional | Oversized Image File (>15MB Limit) | `16.0 MB simulated high-resolution file` | Validation REJECTS exceeding 15MB limit | Handled correctly: 'File size (16.0 MB) exceeds maximum allowed limit of 15 MB.' | **PASS** | 6.12 ms |
-| **`TC-08`** | Functional | Extremely Small Image (<64x64) Rejection | `24x24 low-resolution icon` | Validation REJECTS with dimension warning | Handled correctly: 'Image dimensions (24x24) are too small for diagnostic analysis. Minimum size is 64x64 pixels.' | **PASS** | 1.45 ms |
-| **`TC-09`** | Functional | Standard 3-Channel RGB Processing | `224x224 RGB PIL image` | Inference succeeds with 7 probabilities | Status: PASS, Top: Melanocytic Nevi (93.8%) | **PASS** | 77.97 ms |
-| **`TC-10`** | Functional | Grayscale Image ('L' mode) Auto-Conversion | `1-channel grayscale 200x200 PIL image` | Converts cleanly to 3-channel RGB; inference passes | Status: PASS, Auto-converted and inferred: nv | **PASS** | 71.03 ms |
-| **`TC-11`** | Functional | RGBA Image (4 Channels) Alpha Compositing | `4-channel RGBA transparent PNG image` | Composites over white background and runs inference | Status: PASS, Predicted: Melanocytic Nevi | **PASS** | 75.87 ms |
-| **`TC-12`** | Functional | Missing Model Checkpoint Graceful Error | `Targeting non_existent_checkpoint.pth` | Raises FileNotFoundError with clear instruction | Caught expected exception: Trained model checkpoint not found at: <PROJECT_ROOT>/models/non_existen... | **PASS** | 0.26 ms |
+| **`TC-01`** | Functional | Valid JPG Image Upload & Prediction | `RGB 300x300 JPEG (approx 25 KB)` | Validation SUCCESS; Inference outputs 7 probabilities | Status: PASS, Top: nv | **PASS** | 2190.4 ms |
+| **`TC-02`** | Functional | Valid JPEG Image Upload & Prediction | `RGB 300x300 JPEG extension` | Validation SUCCESS; Inference outputs 7 probabilities | Status: PASS, Pred: nv | **PASS** | 65.08 ms |
+| **`TC-03`** | Functional | Valid PNG Image Upload & Prediction | `RGB 320x240 PNG image` | Validation SUCCESS; Inference outputs 7 probabilities | Status: PASS, Pred: nv | **PASS** | 93.51 ms |
+| **`TC-04`** | Functional | Empty File Handling (0 bytes) | `0-byte empty file payload` | Validation REJECTS with informative 'empty file' error | Handled correctly: 'The uploaded file is empty (0 bytes).' | **PASS** | 0.06 ms |
+| **`TC-05`** | Functional | Corrupted Image Payload Rejection | `Truncated / invalid binary image stream` | Validation REJECTS safely with decoding error | Handled correctly: 'Image decoding failed: File appears to be corrupted or invalid (Truncated File Read).' | **PASS** | 0.1 ms |
+| **`TC-06`** | Functional | Unsupported Format (.pdf) Rejection | `PDF document disguised as upload` | Validation REJECTS with unsupported format message | Handled correctly: 'Unsupported file format '.pdf'. Please upload a JPG, JPEG, or PNG image.' | **PASS** | 0.02 ms |
+| **`TC-07`** | Functional | Oversized Image File (>15MB Limit) | `16.0 MB simulated high-resolution file` | Validation REJECTS exceeding 15MB limit | Handled correctly: 'File size (16.0 MB) exceeds maximum allowed limit of 15 MB.' | **PASS** | 3.93 ms |
+| **`TC-08`** | Functional | Extremely Small Image (<64x64) Rejection | `24x24 low-resolution icon` | Validation REJECTS with dimension warning | Handled correctly: 'Image dimensions (24x24) are too small for diagnostic analysis. Minimum size is 64x64 pixels.' | **PASS** | 0.66 ms |
+| **`TC-09`** | Functional | Standard 3-Channel RGB Processing | `224x224 RGB PIL image` | Inference succeeds with 7 probabilities | Status: PASS, Top: Melanocytic Nevi (94.29%) | **PASS** | 61.88 ms |
+| **`TC-10`** | Functional | Grayscale Image ('L' mode) Auto-Conversion | `1-channel grayscale 200x200 PIL image` | Converts cleanly to 3-channel RGB; inference passes | Status: PASS, Auto-converted and inferred: nv | **PASS** | 50.33 ms |
+| **`TC-11`** | Functional | RGBA Image (4 Channels) Alpha Compositing | `4-channel RGBA transparent PNG image` | Composites over white background and runs inference | Status: PASS, Predicted: Melanocytic Nevi | **PASS** | 54.47 ms |
+| **`TC-12`** | Functional | Missing Model Checkpoint Graceful Error | `Targeting non_existent_checkpoint.pth` | Raises FileNotFoundError with clear instruction | Caught expected exception: Trained model checkpoint not found at: <PROJECT_ROOT>/models/non_existen... | **PASS** | 0.22 ms |
 | **`TC-13`** | Functional | Invalid Model State Dict / Architecture Mismatch | `PyTorch file with invalid weight keys` | Raises descriptive model loading error | Caught error gracefully: Error(s) in loading state_dict for SkinLesionMobileNetV2:
-	M... | **PASS** | 231.05 ms |
-| **`TC-14`** | Functional | Model Initialization & Eval Mode Verification | `models/best_model.pth` | Loads successfully into CPU/CUDA with training=False | Loaded on device=cpu, model.training=False | **PASS** | 1.03 ms |
-| **`TC-15`** | Functional | Repeated Predictions Idempotency & Stability | `10 consecutive forward passes of same input` | 100% deterministic identical outputs; stable latency | Deterministic: True, Avg Latency: 62.7ms | **PASS** | 630.51 ms |
+	M... | **PASS** | 157.72 ms |
+| **`TC-14`** | Functional | Model Initialization & Eval Mode Verification | `models/best_model.pth` | Loads successfully into CPU/CUDA with training=False | Loaded on device=cpu, model.training=False | **PASS** | 0.84 ms |
+| **`TC-15`** | Functional | Repeated Predictions Idempotency & Stability | `10 consecutive forward passes of same input` | 100% deterministic identical outputs; stable latency | Deterministic: True, Avg Latency: 50.1ms | **PASS** | 504.12 ms |
 | **`ML-01`** | Machine Learning | Exactly 7 Output Diagnostic Classes | `Forward pass tensor shape` | Exactly 7 probabilities returned | Count = 7 (['akiec', 'bcc', 'bkl', 'df', 'mel', 'nv', 'vasc']) | **PASS** | 0.0 ms |
 | **`ML-02`** | Machine Learning | Class Code Vocabulary Alignment | `Output label keys` | All 7 codes present: ['akiec', 'bcc', 'bkl', 'df', 'mel', 'nv', 'vasc'] | Matched standard 7 classes: True | **PASS** | 0.0 ms |
-| **`ML-03`** | Machine Learning | Softmax Probability Bounding | `Softmax probability values` | 0.0 <= p_c <= 1.0 for all c in classes | Min: 0.0020, Max: 0.9506 | **PASS** | 0.0 ms |
-| **`ML-04`** | Machine Learning | Probability Axiom Conservation (Sum = 1) | `Sum of all 7 softmax probabilities` | Sum(P) == 1.0 (within 1e-4 precision) | Sum = 1.000000 (diff = 7.43e-08) | **PASS** | 0.0 ms |
+| **`ML-03`** | Machine Learning | Softmax Probability Bounding | `Softmax probability values` | 0.0 <= p_c <= 1.0 for all c in classes | Min: 0.0025, Max: 0.9527 | **PASS** | 0.0 ms |
+| **`ML-04`** | Machine Learning | Probability Axiom Conservation (Sum = 1) | `Sum of all 7 softmax probabilities` | Sum(P) == 1.0 (within 1e-4 precision) | Sum = 1.000000 (diff = 1.70e-08) | **PASS** | 0.0 ms |
 | **`ML-05`** | Machine Learning | Deterministic Reproducibility (eval mode) | `Identical image passed across independent calls` | Raw logits and probabilities match to bit precision | Logits exactly identical: True | **PASS** | 0.0 ms |
 | **`ML-06`** | Machine Learning | Inference Preprocessing Dimensions & Normalization | `preprocess_numpy output array` | Shape (3, 224, 224) with ImageNet mean/std | Shape: (3, 224, 224), Dtype: float32 | **PASS** | 0.0 ms |
 | **`ML-07`** | Machine Learning | MobileNetV2 Layer & Parameter Count Integrity | `model.parameters() inspection` | Approximately 2.55 Million parameters | Exact Parameter Count: 2,554,119 | **PASS** | 0.0 ms |
@@ -67,9 +67,9 @@ The PyTorch inference engine was validated against the following machine learnin
 | Hardware Metric | Measured Value | Deployment Assessment |
 |---|:---:|---|
 | **Model Checkpoint Size** | **9.98 MB** | Well within GitHub's 100 MB tracking limit and Streamlit Cloud container memory. |
-| **Cold Model Loading Time** | **0.256 s** | Cached once with `@st.cache_resource`; zero subsequent reload overhead. |
-| **Mean CPU Inference Latency** | **62.31 ms** | Sub-second response time ($> 20$ FPS) enables immediate user feedback. |
-| **Throughput** | **16.05 imgs/s** | Capable of serving concurrent users on free-tier Streamlit Community Cloud (1 GB RAM). |
+| **Cold Model Loading Time** | **0.213 s** | Cached once with `@st.cache_resource`; zero subsequent reload overhead. |
+| **Mean CPU Inference Latency** | **55.02 ms** | Sub-second response time ($> 20$ FPS) enables immediate user feedback. |
+| **Throughput** | **18.17 imgs/s** | Capable of serving concurrent users on free-tier Streamlit Community Cloud (1 GB RAM). |
 
 ---
 

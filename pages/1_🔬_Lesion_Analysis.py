@@ -6,7 +6,9 @@ AI2002: Artificial Intelligence - Fall 2026
 Authors: Abdullah Mohzar (24i3124), Sarim Saeed (24i3069), Taaha Urfan (24i3083)
 """
 
+import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from PIL import Image
 import streamlit as st
@@ -115,6 +117,11 @@ with col_input:
                 is_valid, err_msg, pil_img = validate_uploaded_file(uploaded_file)
                 if not is_valid:
                     st.error(f"Validation Error: {err_msg}")
+                    st.session_state.active_image = None
+                    st.session_state.analysis_result = None
+                    st.session_state.gradcam_cache_key = None
+                    st.session_state.gradcam_image = None
+                    st.session_state.image_source_label = ""
                 else:
                     st.session_state.active_image = pil_img
                     st.session_state.image_source_label = f"Uploaded File: {uploaded_file.name}"
@@ -318,6 +325,28 @@ if st.session_state.analysis_result is not None:
             st.info(
                 "Responsible Interpretation Reminder: Automated softmax confidence reflects statistical visual similarity "
                 "to the HAM10000 training distribution—not a confirmed diagnosis. Always consult a licensed dermatologist."
+            )
+            export_payload = {
+                "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+                "image_source": st.session_state.image_source_label,
+                "predicted_code": res["predicted_code"],
+                "predicted_name": res["predicted_name"],
+                "confidence_percentage": res["confidence_percentage"],
+                "is_high_priority": res["is_high_priority"],
+                "is_uncertain": res["is_uncertain"],
+                "mel_override": res["mel_override"],
+                "combined_override": res["combined_override"],
+                "referral_tier": res["referral"]["tier"],
+                "referral_action": res["referral"]["action"],
+                "all_probabilities": {k: round(v, 6) for k, v in res["all_probabilities"].items()},
+                "disclaimer": res["disclaimer"],
+            }
+            st.download_button(
+                label="Download Screening Summary (JSON)",
+                data=json.dumps(export_payload, indent=2),
+                file_name=f"dermassist_summary_{res['predicted_code']}.json",
+                mime="application/json",
+                use_container_width=True,
             )
         with c_right:
             st.markdown(

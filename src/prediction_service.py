@@ -19,10 +19,11 @@ This module handles:
 import io
 import sys
 import logging
+import threading
 from pathlib import Path
 from typing import Dict, Any, Tuple, Optional, Union
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -49,10 +50,16 @@ logger = logging.getLogger("prediction_service")
 # High-priority referral categories mandated by rubric
 HIGH_PRIORITY_CLASSES = {"mel", "bcc", "akiec"}
 
-# Supported file extensions
+# Supported file extensions & decoded formats
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png"}
+ALLOWED_PIL_FORMATS = {"JPEG", "PNG"}
 MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024  # 15 MB limit
 MIN_IMAGE_DIM = 64
+MAX_IMAGE_DIM = 8192  # Guard against extreme decompression bombs on 1 GB cloud containers
+
+# Shared thread lock protecting the cached PyTorch model across concurrent Streamlit sessions
+# (prevents Grad-CAM forward/backward hooks from colliding with simultaneous torch.no_grad inference)
+MODEL_INFERENCE_LOCK = threading.Lock()
 
 # Low-confidence threshold for clinical uncertainty
 LOW_CONFIDENCE_THRESHOLD = 0.35
@@ -143,14 +150,29 @@ def validate_uploaded_file(uploaded_file) -> Tuple[bool, Optional[str], Optional
             None,
         )
 
-    # Validate image bytes decoding
+    # Validate image bytes decoding & real container format
     try:
         pil_img = Image.open(io.BytesIO(file_bytes))
-        pil_img.load()  # Force decode to detect corrupted payloads
+        decoded_format = (pil_img.format or "").upper()
+        if decoded_format not in ALLOWED_PIL_FORMATS:
+            return (
+                False,
+                f"Unsupported decoded image format '{decoded_format or 'unknown'}'. Please upload a valid JPG or PNG image.",
+                None,
+            )
+        w, h = pil_img.size
+        if w > MAX_IMAGE_DIM or h > MAX_IMAGE_DIM:
+            return (
+                False,
+                f"Image dimensions ({w}x{h}) exceed the maximum supported resolution of {MAX_IMAGE_DIM}x{MAX_IMAGE_DIM} pixels.",
+                None,
+            )
+        pil_img.load()  # Force decode to detect truncated/corrupted payloads
+        pil_img = ImageOps.exif_transpose(pil_img)
     except Exception as e:
         return False, f"Image decoding failed: File appears to be corrupted or invalid ({str(e)}).", None
 
-    # Check minimum dimensions
+    # Check minimum dimensions (post-EXIF transpose)
     w, h = pil_img.size
     if w < MIN_IMAGE_DIM or h < MIN_IMAGE_DIM:
         return (
@@ -159,8 +181,14 @@ def validate_uploaded_file(uploaded_file) -> Tuple[bool, Optional[str], Optional
             None,
         )
 
-    # Convert to standard 3-channel RGB (with white-background RGBA alpha compositing)
-    # and verify pixel variance (reject blank/solid images immediately on upload)
+    # Normalize alpha/palette modes with white background compositing before quality check
+    if pil_img.mode in ("RGBA", "LA") or (pil_img.mode == "P" and "transparency" in pil_img.info):
+        rgba = pil_img.convert("RGBA")
+        bg = Image.new("RGB", rgba.size, (255, 255, 255))
+        bg.paste(rgba, mask=rgba.split()[3])
+        pil_img = bg
+
+    # Convert to standard 3-channel RGB and verify pixel variance (reject blank/solid images immediately on upload)
     is_quality_valid, quality_err, pil_img = validate_image_quality(
         pil_img,
         min_resolution=(MIN_IMAGE_DIM, MIN_IMAGE_DIM),
@@ -189,10 +217,11 @@ def predict_lesion(
 
     # Step 1: Validate input
     if isinstance(image_input, Image.Image):
-        pil_img = image_input
-        if pil_img.mode == "RGBA":
-            bg = Image.new("RGB", pil_img.size, (255, 255, 255))
-            bg.paste(pil_img, mask=pil_img.split()[3])
+        pil_img = ImageOps.exif_transpose(image_input)
+        if pil_img.mode in ("RGBA", "LA") or (pil_img.mode == "P" and "transparency" in pil_img.info):
+            rgba = pil_img.convert("RGBA")
+            bg = Image.new("RGB", rgba.size, (255, 255, 255))
+            bg.paste(rgba, mask=rgba.split()[3])
             pil_img = bg
         elif pil_img.mode != "RGB":
             pil_img = pil_img.convert("RGB")
@@ -208,10 +237,11 @@ def predict_lesion(
     chw_numpy = preprocess_numpy(pil_img)
     input_tensor = torch.from_numpy(chw_numpy).unsqueeze(0).to(device)
 
-    # Step 4: Model Inference
-    with torch.no_grad():
-        logits = model(input_tensor)
-        probs_tensor = torch.softmax(logits, dim=1)
+    # Step 4: Model Inference (thread-safe against concurrent Grad-CAM sessions)
+    with MODEL_INFERENCE_LOCK:
+        with torch.no_grad():
+            logits = model(input_tensor)
+            probs_tensor = torch.softmax(logits, dim=1)
 
     logits_arr = logits.squeeze(0).cpu().numpy()
     probs_arr = probs_tensor.squeeze(0).cpu().numpy()
@@ -225,23 +255,22 @@ def predict_lesion(
     top_conf = float(probs_arr[top_idx])
     top_conf_pct = round(top_conf * 100, 2)
 
-    # Check for low-confidence / uncertain predictions
-    # A prediction is uncertain if top probability is below threshold or margin with runner-up is < 5%
-    sorted_probs = sorted(probs_arr, reverse=True)
+    # Check for low-confidence / uncertain predictions (explicit native Python bool for JSON safety)
+    sorted_probs = sorted((float(p) for p in probs_arr), reverse=True)
     margin = sorted_probs[0] - sorted_probs[1] if len(sorted_probs) > 1 else 1.0
-    is_uncertain = (top_conf < LOW_CONFIDENCE_THRESHOLD) or (margin < 0.05)
+    is_uncertain = bool((top_conf < LOW_CONFIDENCE_THRESHOLD) or (margin < 0.05))
 
     # Step 6: Transparent Documented Referral Stratification
     # High-priority categories: MEL, BCC, AKIEC + clinical safety recall thresholds
-    p_mel = class_probs["mel"]
-    total_high_priority_prob = class_probs["mel"] + class_probs["bcc"] + class_probs["akiec"]
-    mel_override = (p_mel >= MELANOMA_RECALL_THRESHOLD) and (top_code != "mel")
-    combined_override = (
+    p_mel = float(class_probs["mel"])
+    total_high_priority_prob = float(class_probs["mel"] + class_probs["bcc"] + class_probs["akiec"])
+    mel_override = bool((p_mel >= MELANOMA_RECALL_THRESHOLD) and (top_code != "mel"))
+    combined_override = bool(
         (total_high_priority_prob >= MALIGNANCY_COMBINED_THRESHOLD)
         and (top_code not in HIGH_PRIORITY_CLASSES)
         and not mel_override
     )
-    is_high_priority = (top_code in HIGH_PRIORITY_CLASSES) or mel_override or combined_override
+    is_high_priority = bool((top_code in HIGH_PRIORITY_CLASSES) or mel_override or combined_override)
 
     if mel_override:
         referral_tier = "High-Priority Referral (Melanoma Safety Override)"
@@ -262,16 +291,6 @@ def predict_lesion(
             f"Combined High-Priority Cue: Although the top category was {CLASS_NAMES[top_code]} ({top_conf_pct:.1f}%), "
             f"the summed MEL + BCC + AKIEC probability reached {total_high_priority_prob*100:.1f}% "
             f"(≥ {MALIGNANCY_COMBINED_THRESHOLD*100:.0f}% triage threshold). Specialist dermatological evaluation is advised."
-        )
-    elif is_uncertain:
-        referral_tier = "Uncertain / Inconclusive"
-        referral_severity = "warning"
-        referral_flag = "⚠️ INCONCLUSIVE – LOW MODEL CONFIDENCE"
-        referral_badge = "badge-uncertain"
-        referral_action = (
-            "The model confidence is low or ambiguous across multiple categories. "
-            "This result is UNCERTAIN and must NOT be considered reassuring. "
-            "A comprehensive in-person dermatological examination with dermoscopy is strongly advised."
         )
     elif top_code in HIGH_PRIORITY_CLASSES:
         referral_tier = "High-Priority Referral"
@@ -294,6 +313,21 @@ def predict_lesion(
                 "Predicted Actinic Keratosis / Intraepithelial Carcinoma. Pre-malignant lesion. "
                 "Specialist dermatological consultation recommended for evaluation and treatment (cryotherapy/topical)."
             )
+        if is_uncertain:
+            referral_action += (
+                " Note: Model confidence is moderate or closely contested across classes; "
+                "high-priority specialist dermoscopy remains strongly recommended."
+            )
+    elif is_uncertain:
+        referral_tier = "Uncertain / Inconclusive"
+        referral_severity = "warning"
+        referral_flag = "⚠️ INCONCLUSIVE – LOW MODEL CONFIDENCE"
+        referral_badge = "badge-uncertain"
+        referral_action = (
+            "The model confidence is low or ambiguous across multiple categories. "
+            "This result is UNCERTAIN and must NOT be considered reassuring. "
+            "A comprehensive in-person dermatological examination with dermoscopy is strongly advised."
+        )
     else:
         # BKL, DF, NV, VASC
         referral_tier = "Routine Dermatological Review"
