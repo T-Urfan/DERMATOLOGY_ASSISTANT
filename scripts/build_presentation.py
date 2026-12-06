@@ -330,11 +330,12 @@ def create_presentation():
     p_sum.font.color.rgb = NAVY
 
     pts20 = [
-        "✓ Demonstrated complete end-to-end AI engineering lifecycle from raw data to web application.",
+        "✓ Demonstrated complete end-to-end AI engineering lifecycle from raw data to live cloud web app.",
         "✓ Enforced strict zero data leakage by grouping partitions on patient lesion_id (6,678 / 1,323 / 2,014).",
-        "✓ Developed production-grade Streamlit application achieving 62.31 ms mean CPU inference latency & 9.98 MB checkpoint.",
-        "✓ Verified 100% pass rate across 27 unit tests & 23 automated functional/ML QA test cases.",
-        "✓ Repository: https://github.com/T-Urfan/DERMATOLOGY_ASSISTANT — Ready for Live Demonstration!"
+        "✓ Deployed live on Streamlit Community Cloud (~55 ms mean CPU inference latency & 9.98 MB checkpoint).",
+        "✓ Verified 100% pass rate across 75 pytest unit/edge-case tests & 23 automated QA test cases.",
+        "✓ Live App: https://dermatologyassistant-dugtopykk4yhxjf53ukyay.streamlit.app/",
+        "✓ GitHub: https://github.com/T-Urfan/DERMATOLOGY_ASSISTANT"
     ]
     for t in pts20:
         p = tf20.add_paragraph()

@@ -4,11 +4,12 @@
 [![Institution: FAST-NUCES](https://img.shields.io/badge/Institution-FAST--NUCES%20Islamabad-red)](https://github.com/T-Urfan/DERMATOLOGY_ASSISTANT)
 [![Category: Path A](https://img.shields.io/badge/Category-Path%20A%20Software%20AI-0d9488)](docs/Rubrics_SoftwareCategory.pdf)
 [![Model: MobileNetV2](https://img.shields.io/badge/Model-MobileNetV2%20Transfer%20Learning-orange)](MODEL_DOCUMENTATION.md)
-[![UI: Streamlit](https://img.shields.io/badge/UI-Streamlit%201.68-FF4B4B)](app.py)
-[![QA Tests: 23 Passed](https://img.shields.io/badge/QA%20Tests-23%2F23%20Passed%20(100%25)-brightgreen)](reports/testing_summary.md)
+[![UI: Streamlit](https://img.shields.io/badge/Live%20Demo-Streamlit%20Community%20Cloud-FF4B4B)](https://dermatologyassistant-dugtopykk4yhxjf53ukyay.streamlit.app/)
+[![Tests: 75 Pytest + 23 QA](https://img.shields.io/badge/Tests-75%20Pytest%20%2B%2023%20QA%20Passed-brightgreen)](reports/testing_summary.md)
 
 A deep-learning-powered clinical decision-support application developed for **AI2002: Artificial Intelligence (Semester Project – Fall 2026)** at the **National University of Computer and Emerging Sciences (FAST-NUCES), Islamabad Campus**.
 
+- **Live Web Application (Streamlit Community Cloud):** [https://dermatologyassistant-dugtopykk4yhxjf53ukyay.streamlit.app/](https://dermatologyassistant-dugtopykk4yhxjf53ukyay.streamlit.app/)
 - **GitHub Repository:** [https://github.com/T-Urfan/DERMATOLOGY_ASSISTANT](https://github.com/T-Urfan/DERMATOLOGY_ASSISTANT)
 
 ---
@@ -141,8 +142,11 @@ python scripts/train_model.py --epochs 25 --stage1_epochs 5 --stage2_epochs 20 -
 
 ---
 
-## Deployment Instructions (Streamlit Community Cloud)
+## Live Deployment (Streamlit Community Cloud)
 
+- **Live Deployed App:** [https://dermatologyassistant-dugtopykk4yhxjf53ukyay.streamlit.app/](https://dermatologyassistant-dugtopykk4yhxjf53ukyay.streamlit.app/) *(verified live end-to-end with zero exceptions: inference, Grad-CAM, JSON export, and interactive analytics)*
+
+To redeploy from scratch:
 1. Push this repository to GitHub (`https://github.com/T-Urfan/DERMATOLOGY_ASSISTANT`, ensuring `models/best_model.pth` at `9.98 MB` is committed).
 2. Log in to [share.streamlit.io](https://share.streamlit.io).
 3. Select repository `T-Urfan/DERMATOLOGY_ASSISTANT`, branch `main`, and main file `app.py`.

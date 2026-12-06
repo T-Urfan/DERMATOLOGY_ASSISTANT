@@ -129,7 +129,8 @@ with tech_col2:
         f'<li><strong>Interactive Charts:</strong> Plotly <code>{plotly.__version__}</code></li>'
         f'<li><strong>Static Graphics:</strong> Matplotlib <code>{matplotlib.__version__}</code></li>'
         '<li><strong>Design System:</strong> Custom CSS3 Scientific Lattice, SVG Vector Icons &amp; 3D Canvas Sphere</li>'
-        '<li><strong>Quality Assurance:</strong> Automated Unit &amp; QA Suite (<code>unittest</code> + <code>run_qa_tests.py</code>)</li>'
+        '<li><strong>Quality Assurance:</strong> 75 Automated Pytest Unit/Edge-Case Tests &amp; 23 QA Suite Checks (100% Pass)</li>'
+        '<li><strong>Live Deployment:</strong> <a href="https://dermatologyassistant-dugtopykk4yhxjf53ukyay.streamlit.app/" target="_blank">Streamlit Community Cloud</a> &bull; <a href="https://github.com/T-Urfan/DERMATOLOGY_ASSISTANT" target="_blank">GitHub Repo</a></li>'
         '</ul>'
         '</div>',
         unsafe_allow_html=True,

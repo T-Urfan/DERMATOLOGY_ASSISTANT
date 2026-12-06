@@ -315,9 +315,10 @@ def get_report_sections():
             "28. Streamlit Application",
             "A 5-page clinical decision-support web application was engineered in Streamlit (app.py + 4 pages): "
             "(1) Overview Dashboard with 3D neural sphere & sealed benchmark dock, (2) Skin Lesion Analysis supporting JPG/JPEG/PNG upload & 7 held-out HAM10000 test samples, "
-            "confidence gauge, animated score bars, Plotly chart, Grad-CAM visual attention tab, and ABCDE education, "
+            "confidence gauge, animated score bars, Plotly chart, Grad-CAM visual attention tab, JSON screening summary export, and ABCDE education, "
             "(3) Model Architecture & Methodology, (4) Model Performance Analytics, and (5) About Project & Team. "
-            "Model weights load once via @st.cache_resource, eliminating per-rerun reload overhead, and the repository is configured for Streamlit Community Cloud "
+            "Model weights load once via @st.cache_resource protected by a shared MODEL_INFERENCE_LOCK for multi-user concurrency, and the live application is deployed "
+            "on Streamlit Community Cloud at https://dermatologyassistant-dugtopykk4yhxjf53ukyay.streamlit.app/ "
             "(GitHub: https://github.com/T-Urfan/DERMATOLOGY_ASSISTANT).",
             [],
         ),
@@ -334,15 +335,16 @@ def get_report_sections():
         ),
         (
             "30. Testing Methodology",
-            "Verification combined two automated suites: (1) 27 pytest unit tests (tests/test_dataset.py, test_evaluate.py, test_ui_and_service.py) "
-            "validating zero lesion_id/image_id leakage, split ratios, evaluation mathematics, upload edge cases, RGBA white compositing, blank rejection, "
-            "and P(MEL) >= 0.30 triage overrides; and (2) 23 end-to-end QA checks (scripts/run_qa_tests.py) spanning 15 functional scenarios and 8 ML invariants.",
+            "Verification combined two automated suites: (1) 75 pytest unit, integration, and edge-case tests (tests/test_dataset.py, test_evaluate.py, test_ui_and_service.py, "
+            "and test_edge_cases_and_robustness.py) validating zero lesion_id/image_id leakage, split ratios, evaluation mathematics, format-spoofing & pixel-bomb guards, "
+            "EXIF auto-orientation, RGBA/LA/P white compositing, blank rejection, melanoma perturbation robustness, monotonic P(MEL) >= 0.30 triage overrides, "
+            "4-thread concurrent inference/Grad-CAM safety, and Linux/Cloud deployment integrity; and (2) 23 end-to-end QA checks (scripts/run_qa_tests.py).",
             [],
         ),
         (
             "31. Testing Results",
-            f"All 27 unit tests (100%) and all 23 QA test cases (100%) passed without errors. "
-            f"Cold model loading measured {QA_COLD_S} seconds on CPU, mean CPU inference latency averaged {QA_MEAN_MS} ms/image "
+            f"All 75 pytest unit/edge-case tests (100%) and all 23 QA test cases (100%) passed without errors, and end-to-end browser verification on the live "
+            f"Streamlit Community Cloud URL confirmed zero exceptions. Cold model loading measured {QA_COLD_S} seconds on CPU, mean CPU inference latency averaged {QA_MEAN_MS} ms/image "
             f"({QA_THROUGHPUT} predictions/second), and checkpoint footprint is {CKPT_SIZE_MB:.2f} MB (well under GitHub's 100 MB limit and Streamlit Cloud's 1 GB RAM budget).",
             [],
         ),
@@ -373,7 +375,8 @@ def get_report_sections():
             "35. Conclusion",
             "DermAssist AI demonstrates a complete, disciplined AI2002 software engineering lifecycle: from leak-free lesion_id dataset engineering "
             "on HAM10000 and two-stage MobileNetV2 transfer learning (81.88% test accuracy, 0.9469 Macro ROC-AUC) to explainable Grad-CAM inference, "
-            "safety-first clinical triage, 100% automated test verification, and Streamlit Cloud deployment readiness.",
+            "safety-first monotonic clinical triage, 100% automated test verification (75 pytest + 23 QA), and live Streamlit Community Cloud deployment "
+            "(https://dermatologyassistant-dugtopykk4yhxjf53ukyay.streamlit.app/).",
             [],
         ),
         (
@@ -387,11 +390,12 @@ def get_report_sections():
         ),
         (
             "37. Appendix",
-            "Appendix A: Automated Unit Test Suite (tests/test_dataset.py, tests/test_evaluate.py, tests/test_ui_and_service.py)\n"
-            "Appendix B: QA Execution Log & Scorecard (reports/test_cases.csv, reports/testing_summary.md)\n"
+            "Appendix A: Automated Unit & Edge-Case Suite (tests/test_dataset.py, test_evaluate.py, test_ui_and_service.py, test_edge_cases_and_robustness.py — 75 tests)\n"
+            "Appendix B: QA Execution Log & Scorecard (reports/test_cases.csv, reports/testing_summary.md — 23 tests)\n"
             "Appendix C: Sealed Test Classification Report (reports/classification_report.csv, reports/test_metrics.json)\n"
             "Appendix D: Streamlit Web Config & Manifest (.streamlit/config.toml, requirements.txt)\n"
-            "Appendix E: Source Repository (https://github.com/T-Urfan/DERMATOLOGY_ASSISTANT)",
+            "Appendix E: Source Repository (https://github.com/T-Urfan/DERMATOLOGY_ASSISTANT)\n"
+            "Appendix F: Live Streamlit Community Cloud App (https://dermatologyassistant-dugtopykk4yhxjf53ukyay.streamlit.app/)",
             [],
         ),
     ]
@@ -464,6 +468,7 @@ def build_docx_report():
         "2. Sarim Saeed — 24i3069 (Data Engineering & Leakage Prevention)\n"
         "3. Taaha Urfan — 24i3083 (Evaluation, Triage Logic & Streamlit UI)\n\n"
         "SUPERVISED BY:\nCourse Faculty & Evaluation Committee\n\n"
+        "LIVE DEPLOYMENT:\nhttps://dermatologyassistant-dugtopykk4yhxjf53ukyay.streamlit.app/\n\n"
         "REPOSITORY:\nhttps://github.com/T-Urfan/DERMATOLOGY_ASSISTANT\n\n"
         "DATE OF SUBMISSION:\nDecember 6, 2026"
     )
@@ -639,6 +644,7 @@ def build_pdf_report():
         "2. Sarim Saeed — 24i3069 (Data Engineering &amp; Leakage Prevention)<br/>"
         "3. Taaha Urfan — 24i3083 (Evaluation, Triage Logic &amp; Streamlit UI)<br/><br/>"
         "<b>Department:</b> Department of Computer Science<br/>"
+        "<b>Live Cloud App:</b> https://dermatologyassistant-dugtopykk4yhxjf53ukyay.streamlit.app/<br/>"
         "<b>GitHub Repository:</b> https://github.com/T-Urfan/DERMATOLOGY_ASSISTANT<br/>"
         "<b>Submission Date:</b> December 6, 2026"
     )
